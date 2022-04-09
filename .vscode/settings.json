@@ -61,7 +61,7 @@
     "**/environments": true
   },
   "typescript.tsdk": "node_modules\\typescript\\lib",
-  "cSpell.words": [],
+  "cSpell.words": ["nearley", "nearleyc", "preinstall", "slotr"],
   "cSpell.ignoreWords": [],
   "editor.defaultFormatter": "esbenp.prettier-vscode"
 }

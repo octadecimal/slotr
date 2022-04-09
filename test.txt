@@ -1,0 +1,3 @@
+do: countSymbols1
+do:countSymbols2
+do :countSymbols4

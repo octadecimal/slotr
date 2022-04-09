@@ -1,26 +1,16 @@
-console.clear();
-import * as moo from 'moo';
+const grammar = require('../../../grammar.js');
+import { Parser } from 'nearley';
+import { readFileSync } from 'fs';
 
-const lexer = moo.compile({
-  WS: /[ \t]+/,
-  comment: /\/\/.*?$/,
-  number: /0|[1-9][0-9]*/,
-  string: /"(?:\\["\\]|[^\n"\\])*"/,
-  lparen: '(',
-  rparen: ')',
-  keyword: ['while', 'if', 'else', 'moo', 'cows'],
-  NL: { match: /\n/, lineBreaks: true },
-});
+const file = readFileSync('test.txt');
+console.log('[FILE]');
+console.log(file.toString());
+console.log('[/FILE]');
 
-lexer.reset(`
-cows
-123
-`);
+const parser = new Parser(grammar);
 
-while (true) {
-  const token = lexer.next();
-  if (!token) {
-    break;
-  }
-  console.log(token);
-}
+parser.feed(file.toString());
+
+console.log('[AST]');
+console.log(JSON.stringify(parser.results, null, 2));
+console.log('[/AST]');
