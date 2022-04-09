@@ -1,0 +1,27 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2017", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@slotr/core": ["libs/core/src/index.ts"],
+      "@slotr/dsl": ["libs/dsl/src/index.ts"],
+      "@slotr/game/core": ["libs/game/core/src/index.ts"],
+      "@slotr/game/poker": ["libs/game/poker/src/index.ts"],
+      "@slotr/game/slots": ["libs/game/slots/src/index.ts"],
+      "@slotr/web/components": ["libs/web/components/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

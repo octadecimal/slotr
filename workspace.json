@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "projects": {
+    "core": "libs/core",
+    "dsl": "libs/dsl",
+    "game-core": "libs/game/core",
+    "game-poker": "libs/game/poker",
+    "game-slots": "libs/game/slots",
+    "grammar": "apps/grammar",
+    "web-components": "libs/web/components"
+  }
+}

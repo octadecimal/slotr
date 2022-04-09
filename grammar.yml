@@ -1,0 +1,30 @@
+STORE:
+  balance: 0
+  slotState: 0
+  scatterCount: 0
+  visAreas:
+    default: []
+
+LIFECYCLE:
+  DeductBalance:
+    if:
+      slotState: 0
+    mutate:
+      balance: -= 1
+
+  CountScatters:
+    do: countSymbols
+    params:
+      symbol: s | w
+      source: default
+      target: scatterCount
+
+  TriggerBonus:
+    if:
+      slotState: 0
+      scatterCount: 3
+    mutate:
+      slotState: 1
+
+  Spin:
+    do: spin
