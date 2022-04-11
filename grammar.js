@@ -3,44 +3,47 @@
 (function () {
 function id(x) { return x[0]; }
 
-  const moo = require('moo')
-
-  const rules = {
-    WS:      /[ \t]+/,
-    comment: /\/\/.*?$/,
-    number:  /0|[1-9][0-9]*/,
-    DO: 'do',
-    word: /\w+/,
-    assign: ':',
-    lparen:  '(',
-    rparen:  ')',
-    keyword: ['wow'],
-    NL:      { match: /[\r\n]+/, lineBreaks: true },
-  }
-
-  const lexer = moo.compile(rules)
+const moo = require('moo');
+const lexer = moo.compile({
+	number: /(?:\+|-?)[0-9]+(?:\.[0-9]+)?/,
+	assign: ':',
+	'true': 'true',
+	'false': 'false',
+	'null': 'null',
+	word: /\w+/,
+	space: / +/,
+	newline: { match: /\s+/, lineBreaks: true },
+	comment: /\/\/.*/,
+})
 var grammar = {
     Lexer: lexer,
     ParserRules: [
+    {"name": "process", "symbols": ["main"], "postprocess": id},
+    {"name": "main$ebnf$1", "symbols": ["store"], "postprocess": id},
+    {"name": "main$ebnf$1", "symbols": [], "postprocess": function(d) {return null;}},
+    {"name": "main$ebnf$2", "symbols": ["lifecycle"], "postprocess": id},
+    {"name": "main$ebnf$2", "symbols": [], "postprocess": function(d) {return null;}},
+    {"name": "main", "symbols": ["main$ebnf$1", "main$ebnf$2"]},
+    {"name": "store", "symbols": [{"literal":"store"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", (lexer.has("newline") ? {type: "newline"} : newline), "statements"]},
+    {"name": "lifecycle", "symbols": [{"literal":"lifecycle"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", (lexer.has("newline") ? {type: "newline"} : newline), "statements"]},
     {"name": "statements", "symbols": ["statement"]},
-    {"name": "statements", "symbols": ["statement", (lexer.has("NL") ? {type: "NL"} : NL), "statements"]},
-    {"name": "statement", "symbols": [(lexer.has("DO") ? {type: "DO"} : DO), "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", (lexer.has("word") ? {type: "word"} : word)], "postprocess": 
-        data => ({
-          type: 'do',
-          left: data[0],
-          right: data[4]
-        })
-            },
-    {"name": "expr", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": id},
-    {"name": "expr", "symbols": [(lexer.has("word") ? {type: "word"} : word)], "postprocess": id},
-    {"name": "_$ebnf$1", "symbols": []},
-    {"name": "_$ebnf$1", "symbols": ["_$ebnf$1", (lexer.has("WS") ? {type: "WS"} : WS)], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
-    {"name": "_", "symbols": ["_$ebnf$1"]},
-    {"name": "__$ebnf$1", "symbols": [(lexer.has("WS") ? {type: "WS"} : WS)]},
-    {"name": "__$ebnf$1", "symbols": ["__$ebnf$1", (lexer.has("WS") ? {type: "WS"} : WS)], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
-    {"name": "__", "symbols": ["__$ebnf$1"]}
+    {"name": "statements", "symbols": ["statements", "_", "statements"]},
+    {"name": "statement", "symbols": ["assignment"]},
+    {"name": "assignment", "symbols": [(lexer.has("word") ? {type: "word"} : word), "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "value", (lexer.has("newline") ? {type: "newline"} : newline)]},
+    {"name": "value", "symbols": ["number"], "postprocess": id},
+    {"name": "value", "symbols": ["boolean"], "postprocess": id},
+    {"name": "value", "symbols": ["nil"], "postprocess": id},
+    {"name": "value", "symbols": [(lexer.has("comment") ? {type: "comment"} : comment)], "postprocess": v => v[0].type},
+    {"name": "word", "symbols": [(lexer.has("word") ? {type: "word"} : word)], "postprocess": id},
+    {"name": "number", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": v => +v[0].value},
+    {"name": "boolean", "symbols": [(lexer.has("true") ? {type: "true"} : true)], "postprocess": v => true},
+    {"name": "boolean", "symbols": [(lexer.has("false") ? {type: "false"} : false)], "postprocess": v => false},
+    {"name": "nil", "symbols": [(lexer.has("null") ? {type: "null"} : null)], "postprocess": v => null},
+    {"name": "_", "symbols": [(lexer.has("space") ? {type: "space"} : space)], "postprocess": v=> void 0},
+    {"name": "_", "symbols": [], "postprocess": v=> void 0},
+    {"name": "__", "symbols": [(lexer.has("space") ? {type: "space"} : space)], "postprocess": v=> ' '}
 ]
-  , ParserStart: "statements"
+  , ParserStart: "process"
 }
 if (typeof module !== 'undefined'&& typeof module.exports !== 'undefined') {
    module.exports = grammar;

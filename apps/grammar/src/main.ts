@@ -12,5 +12,6 @@ const parser = new Parser(grammar);
 parser.feed(file.toString());
 
 console.log('[AST]');
-console.log(JSON.stringify(parser.results, null, 2));
+console.log(parser.results);
+// console.log(JSON.stringify(parser.results, null, 2));
 console.log('[/AST]');

@@ -1,42 +1,72 @@
 @{%
-  const moo = require('moo')
-
-  const rules = {
-    WS:      /[ \t]+/,
-    comment: /\/\/.*?$/,
-    number:  /0|[1-9][0-9]*/,
-    DO: 'do',
-    word: /\w+/,
-    assign: ':',
-    lparen:  '(',
-    rparen:  ')',
-    keyword: ['wow'],
-    NL:      { match: /[\r\n]+/, lineBreaks: true },
-  }
-
-  const lexer = moo.compile(rules)
+const moo = require('moo');
+const lexer = moo.compile({
+	number: /(?:\+|-?)[0-9]+(?:\.[0-9]+)?/,
+	assign: ':',
+	'true': 'true',
+	'false': 'false',
+	'null': 'null',
+	word: /\w+/,
+	space: / +/,
+	newline: { match: /\s+/, lineBreaks: true },
+	comment: /\/\/.*/,
+})
 %}
+
 @lexer lexer
 
-statements 
-    -> statement
-     | statement %NL statements
+process
+	-> main				{% id %}
+
+main
+	-> store:? lifecycle:?
+
+store
+	-> "store" _ %assign _ %newline statements
+
+lifecycle
+	-> "lifecycle" _ %assign _ %newline statements
+
+statements
+	-> statement 
+	 | statements _ statements
 
 statement
-  -> %DO _ %assign _ %word {%
-      data => ({
-        type: 'do',
-        left: data[0],
-        right: data[4]
-      })
-    %}
+	-> assignment
 
-expr
-  -> %number          {% id %}
-   | %word            {% id %}
+assignment
+	-> %word _ %assign _ value %newline
 
-_ 
-  -> %WS:*
+value 
+	-> number 			{% id %}
+	 | boolean 			{% id %}
+	 | nil          {% id %}
+	 | %comment			{% v => v[0].type %}
 
-__ 
-  -> %WS:+
+word
+	-> %word			  {% id %}
+
+number 
+	-> %number 			{% v => +v[0].value %}
+
+boolean
+	-> %true  			{% v => true %}
+	 | %false 			{% v => false %}
+
+nil
+	-> %null			  {% v => null %}
+
+_
+	-> %space			  {% v=> void 0 %}
+	 | null				  {% v=> void 0 %}
+
+__
+	-> %space			  {% v=> ' ' %}
+	
+
+
+# +{expr}   	// + converts to number
+# {char}?		// ? makes optional (regex)
+# (?: ... )		// capture group
+# (?:\+|-?)		// optional "+" or "-"
+# \.[0-9]+		// one or more decimals

@@ -1,3 +1,8 @@
-do: countSymbols1
-do:countSymbols2
-do :countSymbols4
+store:
+  someNumber: 123
+  someBoolean: true
+  someNull: null
+
+lifecycle:
+  abc: 123
+
