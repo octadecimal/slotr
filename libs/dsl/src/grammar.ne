@@ -30,7 +30,10 @@ const lexer = moo.compile({
 @lexer lexer
 
 run
-  -> actions
+  -> store lifecycle
+ 
+ lifecycle
+  -> "lifecycle" _ %assign _ NL actions {% v => ({ ...v[0], actions: v[5] }) %}
   
  actions
   -> action:* {% v => v[0] %}
