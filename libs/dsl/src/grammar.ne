@@ -33,7 +33,7 @@ run
   -> store lifecycle
  
  lifecycle
-  -> "lifecycle" _ %assign _ NL actions {% v => ({ ...v[0], actions: v[5] }) %}
+  -> "lifecycle" _ %assign _ NL actions {% v => ({ ...v[0], type: 'lifecycle', actions: v[5] }) %}
   
  actions
   -> action:* {% v => v[0] %}
@@ -53,7 +53,7 @@ run
    | %keyword _ %assign _ NL statements 	{% v => ({ ...v[0], statements: v[5] }) %} 
 
 store
-  -> %store _ %assign _ NL statements 		{% v => ({ type: 'store', statements: v[5] }) %}
+  -> %store _ %assign _ NL statements 		{% v => ({ ...v[0], type: 'store', statements: v[5] }) %}
 
 statements
  -> statement:*       	{% v => v[0] %}
