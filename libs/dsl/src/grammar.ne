@@ -36,7 +36,7 @@ run
   -> action:* {% v => v[0] %}
  
  action
-   -> word _ %assign _ NL action_params {% v => ({ type: v[0], params: v[5] }) %}
+   -> word _ %assign _ NL action_params {% v => ({ ...v[0], params: v[5] }) %}
  
  action_params
   -> (action_ops):* {% v => v[0].map(v => v[0][0]) %}
@@ -46,14 +46,14 @@ run
    -> action_ops action_op
  
  action_op
-  -> "do" _ %assign _ %word _ NL {% v => ({ ...v[0], statements: v[5] }) %} 
-   | %keyword _ %assign _ NL statements {% v => ({ ...v[0], statements: v[5] }) %} 
+  -> "do" _ %assign _ %word _ NL 			{% v => ({ ...v[0], statements: v[5] }) %} 
+   | %keyword _ %assign _ NL statements 	{% v => ({ ...v[0], statements: v[5] }) %} 
 
 store
-  -> %store _ %assign _ NL statements {% v => ({ type: 'store', statements: v[5] }) %}
+  -> %store _ %assign _ NL statements 		{% v => ({ type: 'store', statements: v[5] }) %}
 
 statements
- -> statement:*       {% v => v[0] %}
+ -> statement:*       	{% v => v[0] %}
 
 statement
  -> _ primitive _ NL    {% v => v[1] %}
