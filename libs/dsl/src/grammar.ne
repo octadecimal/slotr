@@ -1,72 +1,99 @@
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
-	number: /(?:\+|-?)[0-9]+(?:\.[0-9]+)?/,
-	assign: ':',
-	'true': 'true',
-	'false': 'false',
-	'null': 'null',
-	word: /\w+/,
-	space: / +/,
-	newline: { match: /\s+/, lineBreaks: true },
-	comment: /\/\/.*/,
+ store: 'store',
+ number: /(?:\+|-?)[0-9]+(?:\.[0-9]+)?/,
+ assign: ':',
+ lparen: '(',
+ rparen: ')',
+ lte: '<=',
+ lt: '<',
+ gte: '>=',
+ gt: '>',
+ not: '!',
+ eql: '=',
+ and: '&&',
+ or: '||',
+ plus: '+',
+ minus: '-',
+ word: /\w+/,
+ space: / +/,
+ newline: { match: /\s+/, lineBreaks: true },
+ comment: /\/\/.*/,
 })
 %}
 
 @lexer lexer
 
-process
-	-> main				{% id %}
-
-main
-	-> store:? lifecycle:?
+run
+ -> store    
 
 store
-	-> "store" _ %assign _ %newline statements
+ -> %store _ %assign _ NL statements {% v => ({ type: 'store', statements: v[5] }) %}
 
-lifecycle
-	-> "lifecycle" _ %assign _ %newline statements
+exprs
+ -> expr
+  | exprs _ expr _
+
+expr
+ -> _ op:? _ %number
+  | _ number _ op _ number _
+  | _ op _ %lparen _ number _ op _ number _ %rparen _
+
+op
+ -> %plus
+  | %minus
+
+#process
+ #-> (statement):*    {% v => v[0].map(d => d[0]) %}
 
 statements
-	-> statement 
-	 | statements _ statements
+ -> statement:*       {% v => v[0] %}
 
 statement
-	-> assignment
+ -> _ primitive _ NL    {% v => v[1] %}
+  | assignment _ NL     {% v => v[0] %}
 
 assignment
-	-> %word _ %assign _ value %newline
+ -> _ word _ %assign _ number  {% v=> ( { type: 'assign', left: v[1], right: v[5] } ) %}
 
-value 
-	-> number 			{% id %}
-	 | boolean 			{% id %}
-	 | nil          {% id %}
-	 | %comment			{% v => v[0].type %}
+expressions
+ -> expression _ union _
+  | expressions expression _
+
+expression
+ -> _ modifier _ primitive _
+  | _ %lparen _ modifier _ primitive _ %rparen _
+
+union
+ -> %and
+  | %or
+
+primitive
+ -> number      {% id %}
+  | word       {% id %}
+
+modifier
+ -> %not
+  | %lt
+  | %lte
+  | %gt
+  | %gte
+
+lte
+ -> %lte         {% id %}
 
 word
-	-> %word			  {% id %}
-
-number 
-	-> %number 			{% v => +v[0].value %}
-
-boolean
-	-> %true  			{% v => true %}
-	 | %false 			{% v => false %}
-
-nil
-	-> %null			  {% v => null %}
+ -> %word         {% id %}
+ 
+number
+ -> %number      {% id %}
 
 _
-	-> %space			  {% v=> void 0 %}
-	 | null				  {% v=> void 0 %}
+ -> %space:?      {% v=> 'OPTSPACE' %}
 
 __
-	-> %space			  {% v=> ' ' %}
-	
+ -> %space:+      {% v => 'MANSPACE' %}
 
-
-# +{expr}   	// + converts to number
-# {char}?		// ? makes optional (regex)
-# (?: ... )		// capture group
-# (?:\+|-?)		// optional "+" or "-"
-# \.[0-9]+		// one or more decimals
+NL
+ -> %newline

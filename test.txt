@@ -1,8 +1,0 @@
-store:
-  someNumber: 123
-  someBoolean: true
-  someNull: null
-
-lifecycle:
-  abc: 123
-
