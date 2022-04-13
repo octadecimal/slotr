@@ -30,6 +30,9 @@ const lexer = moo.compile({
 @lexer lexer
 
 run
+  -> actions
+  
+ actions
   -> action:* {% v => v[0] %}
  
  action
@@ -43,7 +46,8 @@ run
    -> action_ops action_op
  
  action_op
-  -> %keyword _ %assign _ NL statements {% v => ({ ...v[0], statements: v[5] }) %}
+  -> "do" _ %assign _ %word _ NL {% v => ({ ...v[0], statements: v[5] }) %} 
+   | %keyword _ %assign _ NL statements {% v => ({ ...v[0], statements: v[5] }) %} 
 
 store
   -> %store _ %assign _ NL statements {% v => ({ type: 'store', statements: v[5] }) %}
