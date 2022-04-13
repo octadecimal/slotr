@@ -33,13 +33,13 @@ run
   -> store lifecycle
  
  lifecycle
-  -> "lifecycle" _ %assign _ NL actions {% v => ({ ...v[0], type: 'lifecycle', actions: v[5] }) %}
+  -> "lifecycle" _ %assign _ NL actions   {% v => ({ ...v[0], type: 'lifecycle', actions: v[5] }) %}
   
  actions
   -> action:* {% v => v[0] %}
  
  action
-   -> word _ %assign _ NL action_params {% v => ({ ...v[0], params: v[5] }) %}
+   -> word _ %assign _ NL action_params   {% v => ({ ...v[0], params: v[5] }) %}
  
  action_params
   -> (action_ops):* {% v => v[0].map(v => v[0][0]) %}
@@ -49,18 +49,21 @@ run
    -> action_ops action_op
  
  action_op
-  -> "do" _ %assign _ %word _ NL 			{% v => ({ ...v[0], statements: v[5] }) %} 
+  -> "do" _ %assign _ %word _ NL 		    	{% v => ({ ...v[0], statements: v[5] }) %} 
    | %keyword _ %assign _ NL statements 	{% v => ({ ...v[0], statements: v[5] }) %} 
 
 store
   -> %store _ %assign _ NL statements 		{% v => ({ ...v[0], type: 'store', statements: v[5] }) %}
 
 statements
- -> statement:*       	{% v => v[0] %}
+ -> statement:*       	
+    {% v => v[0] %}
 
 statement
- -> _ primitive _ NL    {% v => v[1] %}
-  | assignment _ NL     {% v => v[0] %}
+ -> _ primitive _ NL    
+      {% v => v[1] %}
+  | assignment _ NL     
+      {% v => v[0] %}
 
 exprs
  -> expr
@@ -91,9 +94,9 @@ union
   | %or
 
 primitive
- -> number      {% id %}
-  | word       	{% id %}
-  | %string		{% id %}
+ -> number        {% id %}
+  | word          {% id %}
+  | %string       {% id %}
 
 modifier
  -> %not
@@ -103,13 +106,13 @@ modifier
   | %gte
 
 lte
- -> %lte         {% id %}
+ -> %lte          {% id %}
 
 word
  -> %word         {% id %}
  
 number
- -> %number      {% id %}
+ -> %number       {% id %}
 
 _
  -> %space:?      {% v=> 'OPTSPACE' %}

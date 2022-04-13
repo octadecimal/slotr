@@ -1,13 +1,20 @@
-wow:
-  do: mutate
-  if:
-    wow: 5
-    neat : 2
-  do:
-    cool: 3
-cool:
-  if:
-    wow: 5
-    neat : 2
-  do:
-    cool: 3
+store:
+  value1: 123
+  value2: 456
+  ok: 12356
+
+lifecycle:
+  wow:
+    do: mutate
+    if:
+      wow: 5
+      neat : 2
+    do:
+      cool: 3
+  cool:
+    if:
+      wow: 5
+      neat : 2
+    do:
+      cool: 3
+      
