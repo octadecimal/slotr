@@ -2,3 +2,9 @@ store:
   value1: 123
   value2: 456
   value3: 789
+
+lifecycle:
+  label:
+    do: mutate
+      source: value1
+      target: rand(3 5)

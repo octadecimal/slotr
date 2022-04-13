@@ -1,8 +1,11 @@
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
- store: 'store',
  number: /(?:\+|-?)[0-9]+(?:\.[0-9]+)?/,
+ string:  /"(?:\\["\\]|[^\n"\\])*"/,
+ store: 'store',
+ keyword: ['do', 'if'],
+ stdlib: ['rand'],
  assign: ':',
  lparen: '(',
  rparen: ')',
@@ -19,6 +22,7 @@ const lexer = moo.compile({
  word: /\w+/,
  space: / +/,
  newline: { match: /\s+/, lineBreaks: true },
+ tab: /[ \t]/,
  comment: /\/\/.*/,
 })
 %}
@@ -26,10 +30,30 @@ const lexer = moo.compile({
 @lexer lexer
 
 run
- -> store    
+  -> action:* {% v => v[0] %}
+ 
+ action
+   -> word _ %assign _ NL action_params {% v => ({ type: v[0], params: v[5] }) %}
+ 
+ action_params
+  -> (action_ops):* {% v => v[0].map(v => v[0][0]) %}
+ 
+ action_ops
+   -> action_op statements 
+   -> action_ops action_op
+ 
+ action_op
+  -> %keyword _ %assign _ NL statements {% v => ({ ...v[0], statements: v[5] }) %}
 
 store
- -> %store _ %assign _ NL statements {% v => ({ type: 'store', statements: v[5] }) %}
+  -> %store _ %assign _ NL statements {% v => ({ type: 'store', statements: v[5] }) %}
+
+statements
+ -> statement:*       {% v => v[0] %}
+
+statement
+ -> _ primitive _ NL    {% v => v[1] %}
+  | assignment _ NL     {% v => v[0] %}
 
 exprs
  -> expr
@@ -44,18 +68,8 @@ op
  -> %plus
   | %minus
 
-#process
- #-> (statement):*    {% v => v[0].map(d => d[0]) %}
-
-statements
- -> statement:*       {% v => v[0] %}
-
-statement
- -> _ primitive _ NL    {% v => v[1] %}
-  | assignment _ NL     {% v => v[0] %}
-
 assignment
- -> _ word _ %assign _ number  {% v=> ( { type: 'assign', left: v[1], right: v[5] } ) %}
+ -> _ word _ %assign _ primitive  {% v=> ( { type: 'assign', left: v[1], right: v[5] } ) %}
 
 expressions
  -> expression _ union _
@@ -71,7 +85,8 @@ union
 
 primitive
  -> number      {% id %}
-  | word       {% id %}
+  | word       	{% id %}
+  | %string		{% id %}
 
 modifier
  -> %not
@@ -97,3 +112,12 @@ __
 
 NL
  -> %newline
+
+
+# STDLIB
+
+fun_number_number
+	-> _ %lparen _ number _ number _ %rparen
+
+std_rand
+	-> "rand" fun_number_number
