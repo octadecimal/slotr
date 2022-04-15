@@ -1,0 +1,18 @@
+store:
+  visArea: []
+  spinCount: 0
+  slotState: 0
+  numTriggers: 0
+
+lifecycle:
+  spinCount:
+    do: mutate
+    params:
+      source: spinCount + 1
+      target: spinCount
+
+  triggerBonus:
+    do: mutate
+    params:
+      source: rand(0 1)
+      target: slotState
