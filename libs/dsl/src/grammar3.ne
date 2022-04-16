@@ -4,7 +4,7 @@ const lexer = moo.compile({
  number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  store: 'store',
- keyword: ['do', 'if', 'source'],
+ keyword: ['do', 'if'],
  assign: ':',
  lp: '(',
  rp: ')',
@@ -34,14 +34,26 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> store {% id %}
+  -> action {% id %}
 
 store
   -> (NL):? "store" _ %assign _ (NL):+ (assignment (NL):?):*
                               {% v => ({ kind: 'store', assignments: v[6].map(a => a[0] ) }) %}
 
+lifecycle
+  -> (NL):? "lifecycle"
+
+action
+  -> word _ %assign _ (NL):+ _ (action_statement):* 
+
+action_statement
+  -> "do" _ %assign _ word (NL):+
+                             {% v => ({ kind: 'action', type: 'do', left: v[0], right: v[4] }) %}
+   | "params" _ %assign _ (NL):+ _ (assignment):*
+                             {% v=> ({ kind: 'action', type: 'params', statements: v[6].map(d=>d[0]) }) %}
+
 assignment
-  -> %word _ %assign _ exprs  {% v => ({ kind: 'assignment', left: v[0], right: v[4][0] }) %}
+  -> word _ %assign _ exprs _ (NL):? {% v => ({ kind: 'assignment', left: v[0], right: v[4][0] }) %}
 
 
 ### Expressions -------------------------------------------------------------------------------------
@@ -106,6 +118,6 @@ RP -> _ %rp _
 
 ### Whitespace --------------------------------------------------------------------------------------
 
-_  -> %space:?                {% v=> 'OPTSPACE' %}
-__ -> %space:+                {% v=> 'MANSPACE' %}
+_  -> %space:?                {% v=> null %}
+__ -> %space:+                {% v=> null %}
 NL -> %newline                {% v=> ({ kind: 'newline' }) %}
