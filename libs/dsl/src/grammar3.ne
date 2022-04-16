@@ -5,12 +5,11 @@ const lexer = moo.compile({
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  store: 'store',
  keyword: ['do', 'if', 'source'],
- stdlib: ['rand'],
  assign: ':',
- lparen: '(',
- rparen: ')',
- lbrack: '[',
- rbrack: ']',
+ lp: '(',
+ rp: ')',
+ lb: '[',
+ rb: ']',
  lte: '<=',
  lt: '<',
  gte: '>=',
@@ -35,15 +34,22 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> exprs (NL):?
+  -> store {% id %}
+
+store
+  -> (NL):? "store" _ %assign _ (NL):+ (assignment (NL):?):*
+                              {% v => ({ kind: 'store', assignments: v[6].map(a => a[0] ) }) %}
+
+assignment
+  -> %word _ %assign _ exprs  {% v => ({ kind: 'assignment', left: v[0], right: v[4][0] }) %}
 
 
 ### Expressions -------------------------------------------------------------------------------------
 
 exprs 
-  -> expr {% v => v[0] %}
-   | exprs _ expr {% v=> ({ kind: 'expr', left: v[0][0] ? v[0][0] : v[0], right: v[2][0] }) %}
-   | lparen _ exprs _ rparen {% v=> ({ kind: 'expr', left: v[2][0] ? v[2][0] : v[2] }) %}
+  -> expr                     {% id %}
+   | exprs _ expr             {% v=> ({ kind: 'expr', left: v[0][0] ? v[0][0] : v[0], right: v[2][0] }) %}
+   | LP _ exprs _ RP          {% v=> ({ kind: 'expr', left: v[2][0] ? v[2][0] : v[2] }) %}
 
 expr 
   -> number 
@@ -53,54 +59,53 @@ expr
    | math
 
 math_token
-  -> number	{% id %}
-   | ref	{% id %}
-   | exprs  {% id %}
+  -> number                   {% id %}
+   | ref                      {% id %}
+   | exprs                    {% id %}
 
 math
-  -> _ op _ math_token _ {% v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE") %}
+  -> _ op _ math_token _      {% v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE") %}
 
 
 ### Primitives --------------------------------------------------------------------------------------
 
-number -> %number {% v=> ({ kind: 'primitive', ...v[0] }) %}
+number 
+  -> %number                  {% v => ({ kind: 'primitive', ...v[0] }) %}
 
-ref -> %ref {% v => ({ kind: 'primitive', ...v[0] }) %}
+word 
+  -> %word                    {% v => ({ kind: 'primitive', ...v[0] }) %}
+
+ref 
+  -> %ref                     {% v => ({ kind: 'primitive', ...v[0] }) %}
 
 array
-  -> lbrack _ rbrack {% v=> ({ kind: 'primitive', type: 'array', items: [] }) %}
-   | lbrack _ exprs _ rbrack {% v=> ({ kind: 'primitive', type: 'array', items: v[2] }) %}
+  -> LB _ RB                  {% v => ({ kind: 'primitive', type: 'array', items: [] }) %}
+   | LB _ exprs _ RB          {% v => ({ kind: 'primitive', type: 'array', items: v[2] }) %}
 
 func
-  -> %word _ lparen  _ rparen {% v => ({ kind: 'primitive', type: 'function', identifier: v[0], args: [] }) %}
-   | %word _ lparen _ exprs _ rparen {% v => ({ kind: 'primitive', type: 'function',identifier: v[0], args: v[4] }) %}
+  -> word _ LP  _ RP          {% v => ({ kind: 'primitive', type: 'function', identifier: v[0], args: [] }) %}
+   | word _ LP _ exprs _ RP   {% v => ({ kind: 'primitive', type: 'function',identifier: v[0], args: v[4] }) %}
 
 
 ### Operators ---------------------------------------------------------------------------------------
 
 op
- -> _ %plus _ 		{% v=> ({ kind: 'operator', value: 'plus' } ) %}
-  | _ %minus _ 		{% v=> ({ kind: 'operator', value: 'minus' }	) %}
-  | _ %multiply _ {% v=> ({ kind: 'operator', value: 'multiply' } ) %}
-  | _ %divide _ 	{% v=> ({ kind: 'operator', value: 'divide' } ) %}
+ -> _ %plus _                 {% v => ({ kind: 'operator', value: 'plus' } ) %}
+  | _ %minus _                {% v => ({ kind: 'operator', value: 'minus' } ) %}
+  | _ %multiply _             {% v => ({ kind: 'operator', value: 'multiply' } ) %}
+  | _ %divide _               {% v => ({ kind: 'operator', value: 'divide' } ) %}
 
 
-### Syntax ------------------------------------------------------------------------------------------
+### Scope -------------------------------------------------------------------------------------------
 
-lbrack -> _ %lbrack _
-rbrack -> _ %rbrack _
-lparen -> _ %lparen _
-rparen -> _ %rparen _
+LB -> _ %lb _
+RB -> _ %rb _
+LP -> _ %lp _
+RP -> _ %rp _
+
 
 ### Whitespace --------------------------------------------------------------------------------------
 
-# Optional Space
-# 0 or more sequential spaces
-_ -> %space:? {% v=> 'OPTSPACE' %}
-
-# Mandatory Space
-# 0 or more sequential spaces
-__ -> %space:+ {% v=> 'MANSPACE' %}
-
-# New line
-NL -> %newline {% v=> ({ kind: 'newline' }) %}
+_  -> %space:?                {% v=> 'OPTSPACE' %}
+__ -> %space:+                {% v=> 'MANSPACE' %}
+NL -> %newline                {% v=> ({ kind: 'newline' }) %}
