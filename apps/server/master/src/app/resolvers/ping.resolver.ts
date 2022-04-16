@@ -24,7 +24,6 @@ export class PingResolver {
   @Mutation(() => String)
   public compileModel(@Arg('raw') raw: string) {
     const result = compile(raw, true);
-    console.log('RESULT', result);
     return result;
   }
 }

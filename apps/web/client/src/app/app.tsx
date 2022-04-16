@@ -1,11 +1,32 @@
-import './app.css';
-import { AppShell, Button, Header, Navbar } from '@mantine/core';
+import { gql, useMutation } from '@apollo/client';
+import { AppShell, Button, Group, Header, Navbar } from '@mantine/core';
 import Editor from '@monaco-editor/react';
+import { useState } from 'react';
+import './app.css';
+import { JsEditor } from './components/JsEditor';
+import { SlotrEditor } from './components/SlotrEditor';
 import { useGrammar } from './hooks/useGrammar';
-import { useEffect, useState } from 'react';
+
+const RAW =
+  'store:\na: 5\nb: 3\nc: 9\n\nlifecycle:\ncoolStuff:\ndo: spin\nparams:\na: $a\nb: $b\nneatStuff:\ndo: count\nparams:\na: 5\nb: 6';
+
+const PING_QUERY = gql`
+  query {
+    ping
+  }
+`;
+
+const COMPILE_QUERY = gql`
+  mutation ($raw: String!) {
+    compileModel(raw: $raw)
+  }
+`;
 
 export function App() {
+  // const ping = useQuery(PING_QUERY);
+  const [compile, compileStatus] = useMutation(COMPILE_QUERY);
   const grammar = useGrammar();
+  const [slotrCode, setSlotrCode] = useState('');
 
   if (!grammar.isReady) {
     return <div>loading...</div>;
@@ -17,25 +38,30 @@ export function App() {
       navbar={
         <Navbar width={{ base: 300 }} p="xs">
           {/* Navbar content */}
-          <Button variant="subtle" size="md">
-            models
-          </Button>
+          <Button variant="subtle">models</Button>
           <Button variant="subtle">effects</Button>
         </Navbar>
       }
       header={
         <Header height={60} p="xs">
+          {/* {ping.data && <pre>{JSON.stringify(ping.data)}</pre>} */}
           <h1>slotr</h1>
           {/* Header content */}
         </Header>
       }
     >
-      <Editor
-        height={'100%'}
-        language="slotr"
-        theme="slotrTheme"
-        options={{ minimap: { enabled: false }, tabSize: 2 }}
-      />
+      <Button onClick={() => compile({ variables: { raw: slotrCode } })} />
+      <Group>
+        <SlotrEditor
+          id="main"
+          text={slotrCode}
+          onChange={(v) => setSlotrCode(v ?? '')}
+        />
+        <JsEditor
+          id="js"
+          value={compileStatus.data?.compileModel ?? 'waiting...'}
+        />
+      </Group>
     </AppShell>
   );
 }
