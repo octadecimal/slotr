@@ -4,13 +4,13 @@ store:
   slotState: 0
   numTriggers: 0
   scatterCount: 0
-  columnWilds: []
+  columnWilds: [0 0 0 0 0]
 
 lifecycle:
   spinCount:
     do: mutate
     params:
-      source: spinCount + 1
+      source: $spinCount + 1
       target: spinCount
 
   triggerBonus:

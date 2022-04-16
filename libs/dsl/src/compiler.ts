@@ -29,11 +29,13 @@ export const compile = (ast: INode[]) => {
 };
 
 export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
+  // Recurse if multiple nodes
   if (Array.isArray(node)) {
     node.forEach((node) => buildNode(node, buffer));
     return;
   }
 
+  // Handle node by kind
   switch (node.kind) {
     case 'expr':
       buildExpression(node as IExpression, buffer);
@@ -48,19 +50,19 @@ export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
       buffer.data += '\n';
       break;
     default:
-      throw `Failed to build node:\n ${JSON.stringify(node)}`;
+      throw `Failed to build node. Unhandled node kind:\n ${JSON.stringify(
+        node
+      )}`;
   }
 };
 
 export const buildExpression = (node: IExpression, buffer: IBuffer) => {
   if (node.right) buffer.data += '(';
 
-  // Expression left-side
   if (node.left) {
     buildNode(node.left, buffer);
   }
 
-  // Expression right-side
   if (node.right) {
     buildNode(node.right, buffer);
   }
@@ -97,6 +99,6 @@ export const buildPrimitive = (node: IPrimitive, buffer: IBuffer) => {
       buffer.data += node.value;
       break;
     default:
-      throw `Failed to build primitive:\n${node}`;
+      throw `Failed to build primitive:\n${JSON.stringify(node)}`;
   }
 };
