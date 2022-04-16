@@ -40,7 +40,7 @@ var grammar = {
     {"name": "process$ebnf$1$subexpression$1", "symbols": ["NL"]},
     {"name": "process$ebnf$1", "symbols": ["process$ebnf$1$subexpression$1"], "postprocess": id},
     {"name": "process$ebnf$1", "symbols": [], "postprocess": function(d) {return null;}},
-    {"name": "process", "symbols": ["exprs", "process$ebnf$1"], "postprocess": v=>v},
+    {"name": "process", "symbols": ["exprs", "process$ebnf$1"]},
     {"name": "exprs", "symbols": ["expr"], "postprocess": v => v[0]},
     {"name": "exprs", "symbols": ["exprs", "_", "expr"], "postprocess": v=> ({ kind: 'expr', left: v[0][0] ? v[0][0] : v[0], right: v[2][0] })},
     {"name": "exprs", "symbols": ["lparen", "_", "exprs", "_", "rparen"], "postprocess": v=> ({ kind: 'expr', left: v[2][0] ? v[2][0] : v[2] })},

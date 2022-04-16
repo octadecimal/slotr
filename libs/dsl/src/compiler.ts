@@ -1,5 +1,3 @@
-import invariant from 'ts-invariant';
-
 export interface IBuffer {
   data: string;
 }
@@ -24,22 +22,15 @@ export const compile = (ast: INode[]) => {
   const buffer: IBuffer = { data: '' };
 
   // Build nodes
-  buildNodes(ast, buffer);
+  buildNode(ast, buffer);
 
   // Return raw buffer data
   return buffer.data;
 };
 
-export const buildNodes = (nodes: INode[], buffer: IBuffer) => {
-  console.log('[nodes]', nodes);
-  nodes.forEach((node) => buildNode(node, buffer));
-};
-
-export const buildNode = (node: INode, buffer: IBuffer) => {
-  console.log('[node]', node);
-
+export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
   if (Array.isArray(node)) {
-    buildNodes(node, buffer);
+    node.forEach((node) => buildNode(node, buffer));
     return;
   }
 
@@ -62,37 +53,24 @@ export const buildNode = (node: INode, buffer: IBuffer) => {
 };
 
 export const buildExpression = (node: IExpression, buffer: IBuffer) => {
-  console.log('[expr]', node);
+  if (node.right) buffer.data += '(';
 
-  buffer.data += '(';
-
-  // Handle expression right-side
+  // Expression left-side
   if (node.left) {
-    if (Array.isArray(node.left)) {
-      buildNodes(node.left, buffer);
-    } else {
-      buildNode(node.left, buffer);
-    }
+    buildNode(node.left, buffer);
   }
 
-  // Handle expression right-side
+  // Expression right-side
   if (node.right) {
-    if (Array.isArray(node.right)) {
-      buildNodes(node.right, buffer);
-    } else {
-      buildNode(node.right, buffer);
-    }
+    buildNode(node.right, buffer);
   }
 
-  buffer.data += ')';
+  if (node.right) buffer.data += ')';
 
-  // console.log('[expr]', buffer);
   return buffer;
 };
 
 export const buildOperator = (node: INode, buffer: IBuffer) => {
-  console.log('[operator]', node);
-
   switch (node.value) {
     case 'plus':
       buffer.data += '+';
@@ -109,8 +87,6 @@ export const buildOperator = (node: INode, buffer: IBuffer) => {
     default:
       throw `Failed to build operator:\n${node}`;
   }
-
-  // console.log('[operator]', node.value, buffer);
 };
 
 export const buildPrimitive = (node: IPrimitive, buffer: IBuffer) => {
@@ -123,6 +99,4 @@ export const buildPrimitive = (node: IPrimitive, buffer: IBuffer) => {
     default:
       throw `Failed to build primitive:\n${node}`;
   }
-
-  // console.log('[primitive]', node.value, buffer);
 };

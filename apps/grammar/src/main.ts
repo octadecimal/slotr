@@ -1,5 +1,6 @@
 import grammar = require('../../../grammar.js');
 
+import { format } from 'prettier';
 import { Parser } from 'nearley';
 import { readFileSync, writeFileSync } from 'fs';
 import { compile } from '@slotr/dsl';
@@ -22,5 +23,5 @@ writeFileSync('ast.json', JSON.stringify(parser.results, null, 2));
 console.log('[COMPILE]');
 const compiled = compile(parser.results[0]);
 console.log(compiled);
-writeFileSync('out.js', compiled);
+writeFileSync('out.js', format(compiled, { parser: 'babel' }));
 console.log('[/COMPILE]');

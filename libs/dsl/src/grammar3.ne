@@ -35,7 +35,7 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> exprs (NL):? {% v=>v %}
+  -> exprs (NL):?
 
 
 ### Expressions -------------------------------------------------------------------------------------
@@ -63,22 +63,14 @@ math
 
 ### Primitives --------------------------------------------------------------------------------------
 
-# Number
-# Represents a single numeric integer or float
 number -> %number {% v=> ({ kind: 'primitive', ...v[0] }) %}
- 
-# Reference
-# Represents a reference pointing to a value in the store
+
 ref -> %ref {% v => ({ kind: 'primitive', ...v[0] }) %}
 
-# Array
-# Represents a series of zero or more expressions surrounded in brackets
 array
   -> lbrack _ rbrack {% v=> ({ kind: 'primitive', type: 'array', items: [] }) %}
    | lbrack _ exprs _ rbrack {% v=> ({ kind: 'primitive', type: 'array', items: v[2] }) %}
 
-# Function
-# Represents a function call that accepts zero or more arguments
 func
   -> %word _ lparen  _ rparen {% v => ({ kind: 'primitive', type: 'function', identifier: v[0], args: [] }) %}
    | %word _ lparen _ exprs _ rparen {% v => ({ kind: 'primitive', type: 'function',identifier: v[0], args: v[4] }) %}
@@ -89,7 +81,7 @@ func
 op
  -> _ %plus _ 		{% v=> ({ kind: 'operator', value: 'plus' } ) %}
   | _ %minus _ 		{% v=> ({ kind: 'operator', value: 'minus' }	) %}
-  | _ %multiply _ 	{% v=> ({ kind: 'operator', value: 'multiply' } ) %}
+  | _ %multiply _ {% v=> ({ kind: 'operator', value: 'multiply' } ) %}
   | _ %divide _ 	{% v=> ({ kind: 'operator', value: 'divide' } ) %}
 
 
