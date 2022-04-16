@@ -1,7 +1,27 @@
 import invariant from 'ts-invariant';
+import { Grammar, Parser } from 'nearley';
 
 export interface IBuffer {
   data: string;
+}
+
+export interface IModel extends INode {
+  store: IAssignable;
+  lifecycle: ILifecycle;
+}
+
+export interface ILifecycle extends INode {
+  actions: IAction[];
+}
+
+export interface IAction extends INode {
+  name: INode;
+  statements: IActionStatement[];
+}
+
+export interface IActionStatement extends IExpression {
+  type: 'do' | 'if' | 'params';
+  statements?: IExpression[];
 }
 
 export interface IExpression extends INode {
@@ -19,11 +39,45 @@ export interface IPrimitive extends INode {
 }
 
 export interface INode {
-  kind: 'primitive' | 'operator' | 'expr' | 'newline' | 'store';
+  kind: 'model' | 'primitive' | 'operator' | 'expr' | 'newline' | 'store';
   value: any;
 }
 
-export const compile = (ast: INode[]) => {
+export const compile = (raw: string, grammar: Grammar, debug = false) => {
+  if (debug) {
+    console.log('[RAW]');
+    console.log(raw);
+    console.log('[/RAW]');
+  }
+
+  // Generate AST
+  const parser = new Parser(grammar);
+
+  // Parse AST
+  parser.feed(raw + '\n');
+  const ast = parser.results[0];
+  if (debug) {
+    console.log('[AST]');
+    console.log(JSON.stringify(ast, null, 2));
+    console.log('[/AST]');
+  }
+
+  // Create buffer
+  const buffer: IBuffer = { data: '' };
+
+  // Build nodes
+  buildNode(ast, buffer);
+  if (debug) {
+    console.log('[COMPILE]');
+    console.log(buffer);
+    console.log('[/COMPILE]');
+  }
+
+  // Return raw buffer data
+  return buffer.data;
+};
+
+export const compile2 = (ast: INode[]) => {
   // Create buffer
   const buffer: IBuffer = { data: '' };
 
@@ -42,13 +96,20 @@ export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
   }
 
   // Validate node has kind
-  invariant(
-    node.kind,
-    `Cannot build node. Node kind not set:\n(${JSON.stringify(node)})`
-  );
+  // invariant(
+  // node?.kind,
+  // `Cannot build node. Node kind not set:\n>${JSON.stringify(node)}<`
+  // );
+  if (!node?.kind)
+    throw new Error(
+      `Cannot build node. Node kind not set:\n>${JSON.stringify(node)}<`
+    );
 
   // Handle node by kind
   switch (node.kind) {
+    case 'model':
+      buildModel(node as IModel, buffer);
+      break;
     case 'expr':
       buildExpression(node as IExpression, buffer);
       break;
@@ -71,10 +132,51 @@ export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
   }
 };
 
+export const buildModel = (node: IModel, buffer: IBuffer) => {
+  buildStore(node.store, buffer);
+  buildLifecycle(node.lifecycle, buffer);
+};
+
 export const buildStore = (node: IAssignable, buffer: IBuffer) => {
   buffer.data += 'const store = {};\n';
 
   node.assignments.forEach((a) => buildAssignment(a as IAssignable, buffer));
+};
+
+export const buildLifecycle = (node: ILifecycle, buffer: IBuffer) => {
+  buffer.data += '\nfunction lifecycle() {\n';
+
+  node.actions.forEach((action) => buildAction(action, buffer));
+
+  buffer.data += '}\n';
+};
+
+export const buildAction = (node: IAction, buffer: IBuffer) => {
+  buffer.data += `// ${node.name.value}\n`;
+
+  const doStatement = node.statements.find((s) => s.type === 'do');
+  if (doStatement) {
+    buffer.data += `${doStatement.right.value}(`;
+
+    const paramsStatement = node.statements.find((s) => s.type === 'params');
+    if (paramsStatement) {
+      buffer.data += '{';
+
+      if (paramsStatement.statements) {
+        for (const param of paramsStatement.statements) {
+          buffer.data += param.left.value;
+          buffer.data += ':';
+          console.log('-- ', param.right);
+          buildPrimitive(param.right as IPrimitive, buffer);
+          buffer.data += ',';
+        }
+      }
+
+      buffer.data += '}';
+    }
+
+    buffer.data += `)\n`;
+  }
 };
 
 export const buildAssignment = (node: IAssignable, buffer: IBuffer) => {

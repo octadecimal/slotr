@@ -51,9 +51,9 @@ action
 
 action_statement
   -> "do" _ %assign _ word (NL):+
-                             {% v => ({ kind: 'action', type: 'do', left: v[0], right: v[4] }) %}
+                             {% v => ({ kind: 'action_statement', type: 'do', left: v[0], right: v[4] }) %}
    | "params" _ %assign _ (NL):+ _ (assignment):*
-                             {% v=> ({ kind: 'action', type: 'params', statements: v[6].map(d=>d[0]) }) %}
+                             {% v=> ({ kind: 'action_statement', type: 'params', statements: v[6].map(d=>d[0]) }) %}
 
 assignment
   -> word _ %assign _ exprs _ (NL):? {% v => ({ kind: 'assignment', left: v[0], right: v[4][0] }) %}

@@ -3,9 +3,9 @@ import grammar = require('../../../grammar.js');
 import { format } from 'prettier';
 import { Parser } from 'nearley';
 import { readFileSync, writeFileSync } from 'fs';
-import { compile } from '@slotr/dsl';
+import { compile, compile2 } from '@slotr/dsl';
 
-const file = readFileSync('test2.slotr');
+/* const file = readFileSync('test2.slotr');
 console.log('[FILE]');
 console.log(file.toString());
 console.log('[/FILE]');
@@ -21,7 +21,11 @@ console.log('[/AST]');
 writeFileSync('ast.json', JSON.stringify(parser.results, null, 2));
 
 console.log('[COMPILE]');
-const compiled = compile(parser.results[0]);
+const compiled = compile2(parser.results[0]);
 console.log(compiled);
 writeFileSync('out.js', format(compiled, { parser: 'babel' }));
-console.log('[/COMPILE]');
+console.log('[/COMPILE]'); */
+
+const file = readFileSync('test2.slotr');
+const js = compile(file.toString(), grammar, true);
+writeFileSync('out.js', format(js, { parser: 'babel' }));
