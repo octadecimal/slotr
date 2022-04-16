@@ -34,7 +34,8 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> lifecycle {% id %}
+  -> store (NL):+ lifecycle
+                              {% v => ({ kind: 'model', store: v[0], lifecycle: v[2] }) %}
 
 store
   -> (NL):? "store" _ %assign _ (NL):+ (assignment (NL):?):*
