@@ -225,6 +225,9 @@ export const buildPrimitive = (node: IPrimitive, buffer: IBuffer) => {
     case 'number':
       buffer.data += node.value;
       break;
+    case 'ref':
+      buffer.data += `store['${node.value.replace('$', '')}']`;
+      break;
     default:
       throw `Failed to build primitive:\n${JSON.stringify(node)}`;
   }

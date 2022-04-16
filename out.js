@@ -5,7 +5,7 @@ store["c"] = 9;
 
 function lifecycle() {
   // coolStuff
-  spin({ a: 5, b: 6 });
+  spin({ a: store["a"], b: store["b"] });
   // neatStuff
   count({ a: 5, b: 6 });
 }
