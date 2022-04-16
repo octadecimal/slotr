@@ -46,7 +46,7 @@ assignment
 ### Expressions -------------------------------------------------------------------------------------
 
 exprs 
-  -> expr                     {% v => v[0] %}
+  -> expr                     {% id %}
    | exprs _ expr             {% v=> ({ kind: 'expr', left: v[0][0] ? v[0][0] : v[0], right: v[2][0] }) %}
    | LP _ exprs _ RP          {% v=> ({ kind: 'expr', left: v[2][0] ? v[2][0] : v[2] }) %}
 
@@ -69,30 +69,33 @@ math
 ### Primitives --------------------------------------------------------------------------------------
 
 number 
-  -> %number                  {% v=> ({ kind: 'primitive', ...v[0] }) %}
+  -> %number                  {% v => ({ kind: 'primitive', ...v[0] }) %}
+
+word 
+  -> %word                    {% v => ({ kind: 'primitive', ...v[0] }) %}
 
 ref 
   -> %ref                     {% v => ({ kind: 'primitive', ...v[0] }) %}
 
 array
-  -> LB _ RB                  {% v=> ({ kind: 'primitive', type: 'array', items: [] }) %}
-   | LB _ exprs _ RB          {% v=> ({ kind: 'primitive', type: 'array', items: v[2] }) %}
+  -> LB _ RB                  {% v => ({ kind: 'primitive', type: 'array', items: [] }) %}
+   | LB _ exprs _ RB          {% v => ({ kind: 'primitive', type: 'array', items: v[2] }) %}
 
 func
-  -> %word _ LP  _ RP         {% v => ({ kind: 'primitive', type: 'function', identifier: v[0], args: [] }) %}
-   | %word _ LP _ exprs _ RP  {% v => ({ kind: 'primitive', type: 'function',identifier: v[0], args: v[4] }) %}
+  -> word _ LP  _ RP          {% v => ({ kind: 'primitive', type: 'function', identifier: v[0], args: [] }) %}
+   | word _ LP _ exprs _ RP   {% v => ({ kind: 'primitive', type: 'function',identifier: v[0], args: v[4] }) %}
 
 
 ### Operators ---------------------------------------------------------------------------------------
 
 op
- -> _ %plus _                 {% v=> ({ kind: 'operator', value: 'plus' } ) %}
-  | _ %minus _                {% v=> ({ kind: 'operator', value: 'minus' } ) %}
-  | _ %multiply _             {% v=> ({ kind: 'operator', value: 'multiply' } ) %}
-  | _ %divide _               {% v=> ({ kind: 'operator', value: 'divide' } ) %}
+ -> _ %plus _                 {% v => ({ kind: 'operator', value: 'plus' } ) %}
+  | _ %minus _                {% v => ({ kind: 'operator', value: 'minus' } ) %}
+  | _ %multiply _             {% v => ({ kind: 'operator', value: 'multiply' } ) %}
+  | _ %divide _               {% v => ({ kind: 'operator', value: 'divide' } ) %}
 
 
-### Syntax ------------------------------------------------------------------------------------------
+### Scope -------------------------------------------------------------------------------------------
 
 LB -> _ %lb _
 RB -> _ %rb _
@@ -102,13 +105,6 @@ RP -> _ %rp _
 
 ### Whitespace --------------------------------------------------------------------------------------
 
-# Optional Space
-# 0 or more sequential spaces
-_ -> %space:? {% v=> 'OPTSPACE' %}
-
-# Mandatory Space
-# 0 or more sequential spaces
-__ -> %space:+ {% v=> 'MANSPACE' %}
-
-# New line
-NL -> %newline {% v=> ({ kind: 'newline' }) %}
+_  -> %space:?                {% v=> 'OPTSPACE' %}
+__ -> %space:+                {% v=> 'MANSPACE' %}
+NL -> %newline                {% v=> ({ kind: 'newline' }) %}
