@@ -29,7 +29,9 @@ const setupMongo = async () => {
   setLogLevel(LogLevels.DEBUG);
   // mongoose.set('useCreateIndex', true);
 
-  mongoose.connect(`mongodb://${process.env.DB_HOST}:27017/`);
+  mongoose.connect(`mongodb://localhost:27017/`, {
+    dbName: 'slotr',
+  });
 
   console.log('[MongoDB] OK.');
 };

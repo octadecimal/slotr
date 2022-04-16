@@ -1,4 +1,4 @@
-import { Prop } from '@typegoose/typegoose';
+import { getModelForClass, Prop } from '@typegoose/typegoose';
 import { Field, ObjectType } from 'type-graphql';
 import { Entity } from './Entity';
 
@@ -8,3 +8,5 @@ export class Model extends Entity {
   @Field()
   name: string;
 }
+
+export const ModelEntity = getModelForClass(Model);
