@@ -3,27 +3,14 @@
     {
       "kind": "expr",
       "left": {
-        "kind": "primitive",
-        "type": "number",
-        "value": "1",
-        "text": "1",
-        "offset": 0,
-        "lineBreaks": 0,
-        "line": 1,
-        "col": 1
-      },
-      "right": [
-        {
-          "kind": "operator",
-          "value": "plus"
-        },
-        {
+        "kind": "expr",
+        "left": {
           "kind": "expr",
           "left": {
             "kind": "primitive",
             "type": "number",
-            "value": "2",
-            "text": "2",
+            "value": "1",
+            "text": "1",
             "offset": 2,
             "lineBreaks": 0,
             "line": 1,
@@ -35,18 +22,37 @@
               "value": "plus"
             },
             {
-              "kind": "primitive",
-              "type": "number",
-              "value": "3",
-              "text": "3",
-              "offset": 4,
-              "lineBreaks": 0,
-              "line": 1,
-              "col": 5
+              "kind": "expr",
+              "left": {
+                "kind": "primitive",
+                "type": "number",
+                "value": "2",
+                "text": "2",
+                "offset": 4,
+                "lineBreaks": 0,
+                "line": 1,
+                "col": 5
+              },
+              "right": [
+                {
+                  "kind": "operator",
+                  "value": "plus"
+                },
+                {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "3",
+                  "text": "3",
+                  "offset": 6,
+                  "lineBreaks": 0,
+                  "line": 1,
+                  "col": 7
+                }
+              ]
             }
           ]
         }
-      ]
+      }
     },
     [
       {
@@ -58,31 +64,226 @@
     {
       "kind": "expr",
       "left": {
-        "kind": "primitive",
-        "type": "number",
-        "value": "1",
-        "text": "1",
-        "offset": 0,
-        "lineBreaks": 0,
-        "line": 1,
-        "col": 1
-      },
-      "right": [
-        {
-          "kind": "operator",
-          "value": "plus"
-        },
-        {
+        "kind": "expr",
+        "left": {
           "kind": "expr",
           "left": {
             "kind": "primitive",
             "type": "number",
-            "value": "2",
-            "text": "2",
+            "value": "1",
+            "text": "1",
             "offset": 2,
             "lineBreaks": 0,
             "line": 1,
             "col": 3
+          },
+          "right": [
+            {
+              "kind": "operator",
+              "value": "plus"
+            },
+            {
+              "kind": "expr",
+              "left": {
+                "kind": "primitive",
+                "type": "number",
+                "value": "2",
+                "text": "2",
+                "offset": 4,
+                "lineBreaks": 0,
+                "line": 1,
+                "col": 5
+              },
+              "right": [
+                {
+                  "kind": "operator",
+                  "value": "plus"
+                },
+                [
+                  {
+                    "kind": "primitive",
+                    "type": "number",
+                    "value": "3",
+                    "text": "3",
+                    "offset": 6,
+                    "lineBreaks": 0,
+                    "line": 1,
+                    "col": 7
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    [
+      {
+        "kind": "newline"
+      }
+    ]
+  ],
+  [
+    {
+      "kind": "expr",
+      "left": {
+        "kind": "expr",
+        "left": {
+          "kind": "expr",
+          "left": {
+            "kind": "expr",
+            "left": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "1",
+              "text": "1",
+              "offset": 2,
+              "lineBreaks": 0,
+              "line": 1,
+              "col": 3
+            },
+            "right": [
+              {
+                "kind": "operator",
+                "value": "plus"
+              },
+              [
+                {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2",
+                  "text": "2",
+                  "offset": 4,
+                  "lineBreaks": 0,
+                  "line": 1,
+                  "col": 5
+                }
+              ]
+            ]
+          },
+          "right": [
+            {
+              "kind": "operator",
+              "value": "plus"
+            },
+            {
+              "kind": "primitive",
+              "type": "number",
+              "value": "3",
+              "text": "3",
+              "offset": 6,
+              "lineBreaks": 0,
+              "line": 1,
+              "col": 7
+            }
+          ]
+        }
+      }
+    },
+    [
+      {
+        "kind": "newline"
+      }
+    ]
+  ],
+  [
+    {
+      "kind": "expr",
+      "left": {
+        "kind": "expr",
+        "left": {
+          "kind": "expr",
+          "left": {
+            "kind": "expr",
+            "left": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "1",
+              "text": "1",
+              "offset": 2,
+              "lineBreaks": 0,
+              "line": 1,
+              "col": 3
+            },
+            "right": [
+              {
+                "kind": "operator",
+                "value": "plus"
+              },
+              {
+                "kind": "primitive",
+                "type": "number",
+                "value": "2",
+                "text": "2",
+                "offset": 4,
+                "lineBreaks": 0,
+                "line": 1,
+                "col": 5
+              }
+            ]
+          },
+          "right": [
+            {
+              "kind": "operator",
+              "value": "plus"
+            },
+            {
+              "kind": "primitive",
+              "type": "number",
+              "value": "3",
+              "text": "3",
+              "offset": 6,
+              "lineBreaks": 0,
+              "line": 1,
+              "col": 7
+            }
+          ]
+        }
+      }
+    },
+    [
+      {
+        "kind": "newline"
+      }
+    ]
+  ],
+  [
+    {
+      "kind": "expr",
+      "left": {
+        "kind": "expr",
+        "left": {
+          "kind": "expr",
+          "left": {
+            "kind": "expr",
+            "left": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "1",
+              "text": "1",
+              "offset": 2,
+              "lineBreaks": 0,
+              "line": 1,
+              "col": 3
+            },
+            "right": [
+              {
+                "kind": "operator",
+                "value": "plus"
+              },
+              [
+                {
+                  "kind": "primitive",
+                  "type": "number",
+                  "value": "2",
+                  "text": "2",
+                  "offset": 4,
+                  "lineBreaks": 0,
+                  "line": 1,
+                  "col": 5
+                }
+              ]
+            ]
           },
           "right": [
             {
@@ -95,243 +296,78 @@
                 "type": "number",
                 "value": "3",
                 "text": "3",
+                "offset": 6,
+                "lineBreaks": 0,
+                "line": 1,
+                "col": 7
+              }
+            ]
+          ]
+        }
+      }
+    },
+    [
+      {
+        "kind": "newline"
+      }
+    ]
+  ],
+  [
+    {
+      "kind": "expr",
+      "left": {
+        "kind": "expr",
+        "left": {
+          "kind": "expr",
+          "left": {
+            "kind": "expr",
+            "left": {
+              "kind": "primitive",
+              "type": "number",
+              "value": "1",
+              "text": "1",
+              "offset": 2,
+              "lineBreaks": 0,
+              "line": 1,
+              "col": 3
+            },
+            "right": [
+              {
+                "kind": "operator",
+                "value": "plus"
+              },
+              {
+                "kind": "primitive",
+                "type": "number",
+                "value": "2",
+                "text": "2",
                 "offset": 4,
                 "lineBreaks": 0,
                 "line": 1,
                 "col": 5
               }
             ]
-          ]
-        }
-      ]
-    },
-    [
-      {
-        "kind": "newline"
-      }
-    ]
-  ],
-  [
-    {
-      "kind": "expr",
-      "left": {
-        "kind": "expr",
-        "left": {
-          "kind": "primitive",
-          "type": "number",
-          "value": "1",
-          "text": "1",
-          "offset": 0,
-          "lineBreaks": 0,
-          "line": 1,
-          "col": 1
-        },
-        "right": [
-          {
-            "kind": "operator",
-            "value": "plus"
           },
-          [
+          "right": [
             {
-              "kind": "primitive",
-              "type": "number",
-              "value": "2",
-              "text": "2",
-              "offset": 2,
-              "lineBreaks": 0,
-              "line": 1,
-              "col": 3
-            }
+              "kind": "operator",
+              "value": "plus"
+            },
+            [
+              {
+                "kind": "primitive",
+                "type": "number",
+                "value": "3",
+                "text": "3",
+                "offset": 6,
+                "lineBreaks": 0,
+                "line": 1,
+                "col": 7
+              }
+            ]
           ]
-        ]
-      },
-      "right": [
-        {
-          "kind": "operator",
-          "value": "plus"
-        },
-        {
-          "kind": "primitive",
-          "type": "number",
-          "value": "3",
-          "text": "3",
-          "offset": 4,
-          "lineBreaks": 0,
-          "line": 1,
-          "col": 5
         }
-      ]
-    },
-    [
-      {
-        "kind": "newline"
       }
-    ]
-  ],
-  [
-    {
-      "kind": "expr",
-      "left": {
-        "kind": "expr",
-        "left": {
-          "kind": "primitive",
-          "type": "number",
-          "value": "1",
-          "text": "1",
-          "offset": 0,
-          "lineBreaks": 0,
-          "line": 1,
-          "col": 1
-        },
-        "right": [
-          {
-            "kind": "operator",
-            "value": "plus"
-          },
-          {
-            "kind": "primitive",
-            "type": "number",
-            "value": "2",
-            "text": "2",
-            "offset": 2,
-            "lineBreaks": 0,
-            "line": 1,
-            "col": 3
-          }
-        ]
-      },
-      "right": [
-        {
-          "kind": "operator",
-          "value": "plus"
-        },
-        {
-          "kind": "primitive",
-          "type": "number",
-          "value": "3",
-          "text": "3",
-          "offset": 4,
-          "lineBreaks": 0,
-          "line": 1,
-          "col": 5
-        }
-      ]
-    },
-    [
-      {
-        "kind": "newline"
-      }
-    ]
-  ],
-  [
-    {
-      "kind": "expr",
-      "left": {
-        "kind": "expr",
-        "left": {
-          "kind": "primitive",
-          "type": "number",
-          "value": "1",
-          "text": "1",
-          "offset": 0,
-          "lineBreaks": 0,
-          "line": 1,
-          "col": 1
-        },
-        "right": [
-          {
-            "kind": "operator",
-            "value": "plus"
-          },
-          [
-            {
-              "kind": "primitive",
-              "type": "number",
-              "value": "2",
-              "text": "2",
-              "offset": 2,
-              "lineBreaks": 0,
-              "line": 1,
-              "col": 3
-            }
-          ]
-        ]
-      },
-      "right": [
-        {
-          "kind": "operator",
-          "value": "plus"
-        },
-        [
-          {
-            "kind": "primitive",
-            "type": "number",
-            "value": "3",
-            "text": "3",
-            "offset": 4,
-            "lineBreaks": 0,
-            "line": 1,
-            "col": 5
-          }
-        ]
-      ]
-    },
-    [
-      {
-        "kind": "newline"
-      }
-    ]
-  ],
-  [
-    {
-      "kind": "expr",
-      "left": {
-        "kind": "expr",
-        "left": {
-          "kind": "primitive",
-          "type": "number",
-          "value": "1",
-          "text": "1",
-          "offset": 0,
-          "lineBreaks": 0,
-          "line": 1,
-          "col": 1
-        },
-        "right": [
-          {
-            "kind": "operator",
-            "value": "plus"
-          },
-          {
-            "kind": "primitive",
-            "type": "number",
-            "value": "2",
-            "text": "2",
-            "offset": 2,
-            "lineBreaks": 0,
-            "line": 1,
-            "col": 3
-          }
-        ]
-      },
-      "right": [
-        {
-          "kind": "operator",
-          "value": "plus"
-        },
-        [
-          {
-            "kind": "primitive",
-            "type": "number",
-            "value": "3",
-            "text": "3",
-            "offset": 4,
-            "lineBreaks": 0,
-            "line": 1,
-            "col": 5
-          }
-        ]
-      ]
     },
     [
       {
