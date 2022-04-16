@@ -35,7 +35,7 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> exprs NL {% v=>v[0] %}
+  -> exprs (NL):* {% v=>v[0] %}
 
 
 ### Expressions -------------------------------------------------------------------------------------
@@ -53,8 +53,8 @@ expr
    | math
 
 math_token
-  -> number	{% v=> v[0] %}
-   | ref	{% v=> v[0] %}
+  -> number	{% id %}
+   | ref	{% id %}
 
 math
   -> _ op _ math_token _ {% v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE") %}

@@ -37,7 +37,10 @@ const lexer = moo.compile({
 var grammar = {
     Lexer: lexer,
     ParserRules: [
-    {"name": "process", "symbols": ["exprs", "NL"], "postprocess": v=>v[0]},
+    {"name": "process$ebnf$1", "symbols": []},
+    {"name": "process$ebnf$1$subexpression$1", "symbols": ["NL"]},
+    {"name": "process$ebnf$1", "symbols": ["process$ebnf$1", "process$ebnf$1$subexpression$1"], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
+    {"name": "process", "symbols": ["exprs", "process$ebnf$1"], "postprocess": v=>v[0]},
     {"name": "exprs", "symbols": ["expr"], "postprocess": v => v[0]},
     {"name": "exprs", "symbols": ["exprs", "_", "expr"], "postprocess": v=> ({ kind: 'expr', left: v[0][0] ? v[0][0] : v[0], right: v[2][0] })},
     {"name": "exprs", "symbols": ["lparen", "_", "exprs", "_", "rparen"], "postprocess": v=> ({ kind: 'expr', left: v[2][0] ? v[2][0] : v[2] })},
@@ -46,8 +49,8 @@ var grammar = {
     {"name": "expr", "symbols": ["func"]},
     {"name": "expr", "symbols": ["array"]},
     {"name": "expr", "symbols": ["math"]},
-    {"name": "math_token", "symbols": ["number"], "postprocess": v=> v[0]},
-    {"name": "math_token", "symbols": ["ref"], "postprocess": v=> v[0]},
+    {"name": "math_token", "symbols": ["number"], "postprocess": id},
+    {"name": "math_token", "symbols": ["ref"], "postprocess": id},
     {"name": "math", "symbols": ["_", "op", "_", "math_token", "_"], "postprocess": v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE")},
     {"name": "number", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": v=> ({ kind: 'primitive', ...v[0] })},
     {"name": "ref", "symbols": [(lexer.has("ref") ? {type: "ref"} : ref)], "postprocess": v => ({ kind: 'primitive', ...v[0] })},

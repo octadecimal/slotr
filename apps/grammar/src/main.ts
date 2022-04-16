@@ -13,7 +13,7 @@ const parser = new Parser(grammar);
 parser.feed(file.toString() + '\n');
 
 console.log('[AST]');
-console.log(JSON.stringify(parser.results, null, 2));
+console.log(JSON.stringify(parser.results?.[0], null, 2));
 console.log('[/AST]');
 
 writeFileSync('ast.json', JSON.stringify(parser.results, null, 2));
