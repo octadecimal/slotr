@@ -1,12 +1,14 @@
 {
   "version": 2,
   "projects": {
+    "api": "libs/api",
     "core": "libs/core",
     "dsl": "libs/dsl",
     "game-core": "libs/game/core",
     "game-poker": "libs/game/poker",
     "game-slots": "libs/game/slots",
     "grammar": "apps/grammar",
+    "server-master": "apps/server/master",
     "web-client": "apps/web/client",
     "web-client-e2e": "apps/web/client-e2e",
     "web-components": "libs/web/components"

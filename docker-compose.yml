@@ -1,0 +1,10 @@
+version: '3.0'
+
+services:
+  database:
+    image: mongo:latest
+    restart: always
+    ports:
+      - '27017:27017'
+    expose:
+      - '27017'
