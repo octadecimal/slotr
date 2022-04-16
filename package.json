@@ -4,7 +4,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "preinstall": "npm add -g nearley",
-    "dsl:lex": "nearleyc libs/dsl/src/grammar.ne -o grammar.js",
+    "dsl:lex": "nearleyc libs/dsl/src/grammar3.ne -o grammar.js",
     "dsl:parse": "yarn dsl:lex && echo 0",
     "grammar:run": "rimraf dist/apps/grammar/main.js && yarn dsl:lex && yarn nx build grammar --skip-nx-cache && node dist/apps/grammar/main.js"
   },

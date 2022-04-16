@@ -1,7 +1,7 @@
 import invariant from 'ts-invariant';
 
 export const compile = (ast: any[]) => {
-  let buffer: string = '';
+  let buffer = '';
 
   // Write store
   const store = ast.find((node) => node.type === 'store');

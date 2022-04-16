@@ -35,7 +35,7 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> exprs {% v=>v[0] %}
+  -> exprs NL {% v=>v[0] %}
 
 
 ### Expressions -------------------------------------------------------------------------------------
@@ -108,3 +108,6 @@ _ -> %space:? {% v=> 'OPTSPACE' %}
 # Mandatory Space
 # 0 or more sequential spaces
 __ -> %space:+ {% v=> 'MANSPACE' %}
+
+# New line
+NL -> %newline

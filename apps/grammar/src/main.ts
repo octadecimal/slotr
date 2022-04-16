@@ -3,11 +3,7 @@ import { Parser } from 'nearley';
 import { readFileSync, writeFileSync } from 'fs';
 import { compile } from '@slotr/dsl';
 
-interface ISlotrAST {
-  store: Record<'string', any>;
-}
-
-const file = readFileSync('test.slotr');
+const file = readFileSync('test2.slotr');
 console.log('[FILE]');
 console.log(file.toString());
 console.log('[/FILE]');
