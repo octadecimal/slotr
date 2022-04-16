@@ -20,6 +20,8 @@ export const useGrammar = () => {
           [/\[notice.*/, 'custom-notice'],
           [/\[info.*/, 'custom-info'],
           [/\[[a-zA-Z 0-9:]+\]/, 'custom-date'],
+          ['store:|lifecycle:|macros:', 'store'],
+          ['do:|params:', 'action'],
         ],
       },
     });
@@ -32,6 +34,10 @@ export const useGrammar = () => {
         { token: 'custom-error', foreground: 'ff0000', fontStyle: 'bold' },
         { token: 'custom-notice', foreground: 'FFA500' },
         { token: 'custom-date', foreground: '008800' },
+        { token: 'store', foreground: '4488FF', fontStyle: 'bold' },
+        { token: 'lifecycle', foreground: '4488FF', fontStyle: 'bold' },
+        { token: 'action', foreground: 'AAAAAA', fontStyle: 'bold' },
+        { token: 'macros', foreground: '4488FF', fontStyle: 'bold' },
       ],
       colors: {
         'editor.foreground': '#000000',

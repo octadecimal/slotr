@@ -13,12 +13,14 @@ export function App() {
 
   return (
     <AppShell
-      style={{ height: '100vh' }}
       padding="md"
       navbar={
-        <Navbar width={{ base: 300 }} height={500} p="xs">
+        <Navbar width={{ base: 300 }} p="xs">
           {/* Navbar content */}
-          <Button>slotr</Button>
+          <Button variant="subtle" size="md">
+            models
+          </Button>
+          <Button variant="subtle">effects</Button>
         </Navbar>
       }
       header={
@@ -32,7 +34,7 @@ export function App() {
         height={'100%'}
         language="slotr"
         theme="slotrTheme"
-        options={{ minimap: { enabled: false } }}
+        options={{ minimap: { enabled: false }, tabSize: 2 }}
       />
     </AppShell>
   );

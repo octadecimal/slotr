@@ -3,6 +3,8 @@ store:
   spinCount: 0
   slotState: 0
   numTriggers: 0
+  scatterCount: 0
+  columnWilds: []
 
 lifecycle:
   spinCount:
@@ -16,3 +18,35 @@ lifecycle:
     params:
       source: rand(0 1)
       target: slotState
+  
+  spin:
+    do: spin
+    params:
+      target: visArea
+  
+  countScatters:
+    do: countSymbols
+    params:
+      source: S S1 S2
+      target: scatterCount
+  
+  countWilds:
+    do: countColumnSymbols
+    params:
+      source: W
+      target: columnWilds
+  
+  fillWilds:
+    macro: fillColumn 0
+    macro: fillColumn 1
+    macro: fillColumn 2
+    macro: fillColumn 3
+    macro: fillColumn 4
+  
+macros:
+  fillColumn:
+    if: columnWilds[i] >= 3
+    do: fillColumn
+      params:
+        source: W
+        target: i
