@@ -33,14 +33,15 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> exprs {% id %}
+  -> exprs {% v=>v[0] %}
 
 
 ### Expressions -------------------------------------------------------------------------------------
 
 exprs 
   -> expr {% v => v[0] %}
-   | exprs _ expr {% v=> v.filter(d => d !== "MANSPACE") %}
+   | exprs _ expr {% v=> ({ kind: 'expr', left: v[0][0] ? v[0][0] : v[0], right: v[2][0] }) %}
+   | lparen _ exprs _ rparen {% v=> ({ kind: 'expr', left: v[2][0] ? v[2][0] : v[2] }) %}
 
 expr 
   -> number 
@@ -50,11 +51,11 @@ expr
    | math
 
 math_token
-  -> number
-   | ref
+  -> number	{% v=> v[0] %}
+   | ref	{% v=> "math-ref" %}
 
 math
-  -> _ op _ math_token _
+  -> _ op _ math_token _ {% v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE") %}
 
 
 ### Primitives --------------------------------------------------------------------------------------
@@ -71,7 +72,7 @@ ref -> %ref {% v => ({ kind: 'primitive', ...v[0] }) %}
 # Represents a series of zero or more expressions surrounded in brackets
 array
   -> lbrack _ rbrack {% v=> ({ kind: 'primitive', type: 'array', items: [] }) %}
-   | lbrack _ expr_list _ rbrack {% v=> ({ kind: 'primitive', type: 'array', items: v[2] }) %}
+   | lbrack _ exprs _ rbrack {% v=> ({ kind: 'primitive', type: 'array', items: v[2] }) %}
 
 # Function
 # Represents a function call that accepts zero or more arguments
@@ -83,8 +84,8 @@ func
 ### Operators ---------------------------------------------------------------------------------------
 
 op
- -> _ %plus _
-  | _ %minus _
+ -> _ %plus _ 	{% v=> ({ kind: 'operator', type: 'plus' }) %}
+  | _ %minus _ 	{% v=> ({ kind: 'operator', type: 'minus' }) %}
 
 
 ### Syntax ------------------------------------------------------------------------------------------
