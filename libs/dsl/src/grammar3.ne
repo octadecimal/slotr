@@ -35,7 +35,7 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> exprs (NL):* {% v=>v[0] %}
+  -> exprs (NL):? {% v=>v %}
 
 
 ### Expressions -------------------------------------------------------------------------------------
@@ -87,10 +87,10 @@ func
 ### Operators ---------------------------------------------------------------------------------------
 
 op
- -> _ %plus _ 		{% v=> ({ kind: 'operator', type: 'plus' } ) %}
-  | _ %minus _ 		{% v=> ({ kind: 'operator', type: 'minus' }	) %}
-  | _ %multiply _ 	{% v=> ({ kind: 'operator', type: 'multiply' } ) %}
-  | _ %divide _ 	{% v=> ({ kind: 'operator', type: 'divide' } ) %}
+ -> _ %plus _ 		{% v=> ({ kind: 'operator', value: 'plus' } ) %}
+  | _ %minus _ 		{% v=> ({ kind: 'operator', value: 'minus' }	) %}
+  | _ %multiply _ 	{% v=> ({ kind: 'operator', value: 'multiply' } ) %}
+  | _ %divide _ 	{% v=> ({ kind: 'operator', value: 'divide' } ) %}
 
 
 ### Syntax ------------------------------------------------------------------------------------------
@@ -111,4 +111,4 @@ _ -> %space:? {% v=> 'OPTSPACE' %}
 __ -> %space:+ {% v=> 'MANSPACE' %}
 
 # New line
-NL -> %newline
+NL -> %newline {% v=> ({ kind: 'newline' }) %}

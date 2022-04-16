@@ -37,10 +37,10 @@ const lexer = moo.compile({
 var grammar = {
     Lexer: lexer,
     ParserRules: [
-    {"name": "process$ebnf$1", "symbols": []},
     {"name": "process$ebnf$1$subexpression$1", "symbols": ["NL"]},
-    {"name": "process$ebnf$1", "symbols": ["process$ebnf$1", "process$ebnf$1$subexpression$1"], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
-    {"name": "process", "symbols": ["exprs", "process$ebnf$1"], "postprocess": v=>v[0]},
+    {"name": "process$ebnf$1", "symbols": ["process$ebnf$1$subexpression$1"], "postprocess": id},
+    {"name": "process$ebnf$1", "symbols": [], "postprocess": function(d) {return null;}},
+    {"name": "process", "symbols": ["exprs", "process$ebnf$1"], "postprocess": v=>v},
     {"name": "exprs", "symbols": ["expr"], "postprocess": v => v[0]},
     {"name": "exprs", "symbols": ["exprs", "_", "expr"], "postprocess": v=> ({ kind: 'expr', left: v[0][0] ? v[0][0] : v[0], right: v[2][0] })},
     {"name": "exprs", "symbols": ["lparen", "_", "exprs", "_", "rparen"], "postprocess": v=> ({ kind: 'expr', left: v[2][0] ? v[2][0] : v[2] })},
@@ -51,6 +51,7 @@ var grammar = {
     {"name": "expr", "symbols": ["math"]},
     {"name": "math_token", "symbols": ["number"], "postprocess": id},
     {"name": "math_token", "symbols": ["ref"], "postprocess": id},
+    {"name": "math_token", "symbols": ["exprs"], "postprocess": id},
     {"name": "math", "symbols": ["_", "op", "_", "math_token", "_"], "postprocess": v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE")},
     {"name": "number", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": v=> ({ kind: 'primitive', ...v[0] })},
     {"name": "ref", "symbols": [(lexer.has("ref") ? {type: "ref"} : ref)], "postprocess": v => ({ kind: 'primitive', ...v[0] })},
@@ -58,10 +59,10 @@ var grammar = {
     {"name": "array", "symbols": ["lbrack", "_", "exprs", "_", "rbrack"], "postprocess": v=> ({ kind: 'primitive', type: 'array', items: v[2] })},
     {"name": "func", "symbols": [(lexer.has("word") ? {type: "word"} : word), "_", "lparen", "_", "rparen"], "postprocess": v => ({ kind: 'primitive', type: 'function', identifier: v[0], args: [] })},
     {"name": "func", "symbols": [(lexer.has("word") ? {type: "word"} : word), "_", "lparen", "_", "exprs", "_", "rparen"], "postprocess": v => ({ kind: 'primitive', type: 'function',identifier: v[0], args: v[4] })},
-    {"name": "op", "symbols": ["_", (lexer.has("plus") ? {type: "plus"} : plus), "_"], "postprocess": v=> ({ kind: 'operator', type: 'plus' } )},
-    {"name": "op", "symbols": ["_", (lexer.has("minus") ? {type: "minus"} : minus), "_"], "postprocess": v=> ({ kind: 'operator', type: 'minus' }	)},
-    {"name": "op", "symbols": ["_", (lexer.has("multiply") ? {type: "multiply"} : multiply), "_"], "postprocess": v=> ({ kind: 'operator', type: 'multiply' } )},
-    {"name": "op", "symbols": ["_", (lexer.has("divide") ? {type: "divide"} : divide), "_"], "postprocess": v=> ({ kind: 'operator', type: 'divide' } )},
+    {"name": "op", "symbols": ["_", (lexer.has("plus") ? {type: "plus"} : plus), "_"], "postprocess": v=> ({ kind: 'operator', value: 'plus' } )},
+    {"name": "op", "symbols": ["_", (lexer.has("minus") ? {type: "minus"} : minus), "_"], "postprocess": v=> ({ kind: 'operator', value: 'minus' }	)},
+    {"name": "op", "symbols": ["_", (lexer.has("multiply") ? {type: "multiply"} : multiply), "_"], "postprocess": v=> ({ kind: 'operator', value: 'multiply' } )},
+    {"name": "op", "symbols": ["_", (lexer.has("divide") ? {type: "divide"} : divide), "_"], "postprocess": v=> ({ kind: 'operator', value: 'divide' } )},
     {"name": "lbrack", "symbols": ["_", (lexer.has("lbrack") ? {type: "lbrack"} : lbrack), "_"]},
     {"name": "rbrack", "symbols": ["_", (lexer.has("rbrack") ? {type: "rbrack"} : rbrack), "_"]},
     {"name": "lparen", "symbols": ["_", (lexer.has("lparen") ? {type: "lparen"} : lparen), "_"]},
@@ -72,7 +73,7 @@ var grammar = {
     {"name": "__$ebnf$1", "symbols": [(lexer.has("space") ? {type: "space"} : space)]},
     {"name": "__$ebnf$1", "symbols": ["__$ebnf$1", (lexer.has("space") ? {type: "space"} : space)], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
     {"name": "__", "symbols": ["__$ebnf$1"], "postprocess": v=> 'MANSPACE'},
-    {"name": "NL", "symbols": [(lexer.has("newline") ? {type: "newline"} : newline)]}
+    {"name": "NL", "symbols": [(lexer.has("newline") ? {type: "newline"} : newline)], "postprocess": v=> ({ kind: 'newline' })}
 ]
   , ParserStart: "process"
 }

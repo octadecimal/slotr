@@ -1,24 +1,108 @@
 import invariant from 'ts-invariant';
 
-export const compile = (ast: any[]) => {
-  let buffer = '';
+export interface IBuffer {
+  data: string;
+}
 
-  // Write store
-  const store = ast.find((node) => node.type === 'store');
-  invariant(store, "Failed to compile. Node 'store' not found.");
-  buffer += writeStore(store);
+export interface IExpression extends INode {
+  left: IExpression | IPrimitive;
+  right: IExpression | IPrimitive;
+}
 
-  buffer += `\nconsole.log(store)`;
+export interface IPrimitive extends INode {
+  kind: 'primitive';
+  type: 'number' | 'array' | 'func' | 'ref';
+}
 
+export interface INode {
+  kind: 'primitive' | 'operator' | 'expr' | 'newline';
+  value: any;
+}
+
+export const compile = (ast: INode[]) => {
+  // Create buffer
+  const buffer: IBuffer = { data: '' };
+
+  // Build nodes
+  buildNodes(ast, buffer);
+
+  // Return raw buffer data
+  return buffer.data;
+};
+
+export const buildNodes = (nodes: INode[], buffer: IBuffer) => {
+  nodes.forEach((node) => buildNode(node, buffer));
+};
+
+export const buildNode = (node: INode, buffer: IBuffer) => {
+  if (Array.isArray(node)) {
+    buildNodes(node, buffer);
+    return;
+  }
+
+  switch (node.kind) {
+    case 'expr':
+      buildExpression(node as IExpression, buffer);
+      break;
+    case 'operator':
+      buildOperator(node as INode, buffer);
+      break;
+    case 'primitive':
+      buildPrimitive(node as IPrimitive, buffer);
+      break;
+    case 'newline':
+      buffer.data += '\n';
+      break;
+    default:
+      throw `Failed to build node:\n ${JSON.stringify(node)}`;
+  }
+};
+
+export const buildExpression = (node: IExpression, buffer: IBuffer) => {
+  buffer.data += '(';
+  buffer.data += node.left.value;
+
+  if (Array.isArray(node.right)) {
+    buildNodes(node.right, buffer);
+  } else {
+    buildNode(node.right, buffer);
+  }
+
+  buffer.data += ')';
+
+  console.log('[expr]', buffer);
   return buffer;
 };
 
-const writeStore = (node: any) => {
-  let output = 'const store = {}\n';
-
-  for (const statement of node.statements) {
-    output += `store['${statement.left.value}'] = ${statement.right.value}\n`;
+export const buildOperator = (node: INode, buffer: IBuffer) => {
+  switch (node.value) {
+    case 'plus':
+      buffer.data += '+';
+      break;
+    case 'minus':
+      buffer.data += '-';
+      break;
+    case 'multiply':
+      buffer.data += '*';
+      break;
+    case 'divide':
+      buffer.data += '/';
+      break;
+    default:
+      throw `Failed to build operator:\n${node}`;
   }
 
-  return output;
+  console.log('[operator]', node.value, buffer);
+};
+
+export const buildPrimitive = (node: IPrimitive, buffer: IBuffer) => {
+  switch (node.type) {
+    case 'number':
+      buffer.data += node.value;
+      break;
+    default:
+      throw `Failed to build primitive:\n${node}`;
+  }
+
+  console.log('[primitive]', node.value, buffer);
 };

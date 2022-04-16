@@ -1,4 +1,5 @@
-const grammar = require('../../../grammar.js');
+import grammar = require('../../../grammar.js');
+
 import { Parser } from 'nearley';
 import { readFileSync, writeFileSync } from 'fs';
 import { compile } from '@slotr/dsl';
