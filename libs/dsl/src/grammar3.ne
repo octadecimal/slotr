@@ -34,17 +34,19 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> action {% id %}
+  -> lifecycle {% id %}
 
 store
   -> (NL):? "store" _ %assign _ (NL):+ (assignment (NL):?):*
                               {% v => ({ kind: 'store', assignments: v[6].map(a => a[0] ) }) %}
 
 lifecycle
-  -> (NL):? "lifecycle"
+  -> (NL):? "lifecycle" _ %assign _ (NL):+ (action):*
+                             {% v => ({ kind: 'lifecycle', actions: v[6].map(a => a[0]) }) %}
 
 action
   -> word _ %assign _ (NL):+ _ (action_statement):* 
+                             {% v => ({ kind: 'action', name: v[0], statements: v[6].map(d => d[0]) }) %}
 
 action_statement
   -> "do" _ %assign _ word (NL):+
