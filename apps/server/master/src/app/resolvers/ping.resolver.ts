@@ -26,4 +26,16 @@ export class PingResolver {
     const result = compile(raw, true);
     return result;
   }
+
+  @Mutation(() => String)
+  public runModel(@Arg('raw') raw: string) {
+    const result = compile(raw, true);
+    try {
+      eval(result + '\n lifecycle()');
+    } catch (err) {
+      console.log('RUNTIME ERROR:\n', err);
+      return err;
+    }
+    return result;
+  }
 }

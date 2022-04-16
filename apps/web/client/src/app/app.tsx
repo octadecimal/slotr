@@ -21,10 +21,16 @@ const COMPILE_QUERY = gql`
     compileModel(raw: $raw)
   }
 `;
+const RUN_QUERY = gql`
+  mutation ($raw: String!) {
+    runModel(raw: $raw)
+  }
+`;
 
 export function App() {
   // const ping = useQuery(PING_QUERY);
   const [compile, compileStatus] = useMutation(COMPILE_QUERY);
+  const [run, runStatus] = useMutation(RUN_QUERY);
   const grammar = useGrammar();
   const [slotrCode, setSlotrCode] = useState('');
 
@@ -50,7 +56,14 @@ export function App() {
         </Header>
       }
     >
-      <Button onClick={() => compile({ variables: { raw: slotrCode } })} />
+      <Group>
+        <Button onClick={() => compile({ variables: { raw: slotrCode } })}>
+          compile
+        </Button>
+        <Button onClick={() => run({ variables: { raw: slotrCode } })}>
+          run
+        </Button>
+      </Group>
       <Group>
         <SlotrEditor
           id="main"

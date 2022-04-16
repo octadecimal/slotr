@@ -3,6 +3,7 @@
 import grammar = require('../../../grammar.js');
 import invariant from 'ts-invariant';
 import { Grammar, Parser } from 'nearley';
+import { format } from 'prettier';
 
 export interface IBuffer {
   data: string;
@@ -46,7 +47,7 @@ export interface INode {
   value: any;
 }
 
-export const compile = (raw: string, debug = false) => {
+export const compile = (raw: string, pretty = false, debug = false) => {
   if (debug) {
     console.log('[RAW]');
     console.log(raw);
@@ -74,6 +75,10 @@ export const compile = (raw: string, debug = false) => {
     console.log('[COMPILE]');
     console.log(buffer);
     console.log('[/COMPILE]');
+  }
+
+  if (pretty) {
+    buffer.data = format(buffer.data, { parser: 'babel' });
   }
 
   // Return raw buffer data
@@ -169,7 +174,6 @@ export const buildAction = (node: IAction, buffer: IBuffer) => {
         for (const param of paramsStatement.statements) {
           buffer.data += param.left.value;
           buffer.data += ':';
-          console.log('-- ', param.right);
           buildPrimitive(param.right as IPrimitive, buffer);
           buffer.data += ',';
         }
