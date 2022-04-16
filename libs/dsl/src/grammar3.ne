@@ -21,6 +21,8 @@ const lexer = moo.compile({
  or: '||',
  plus: '+',
  minus: '-',
+ multiply: '*',
+ divide: '/',
  ref: /\$\w+/,
  word: /\w+/,
  space: / +/,
@@ -52,7 +54,7 @@ expr
 
 math_token
   -> number	{% v=> v[0] %}
-   | ref	{% v=> "math-ref" %}
+   | ref	{% v=> v[0] %}
 
 math
   -> _ op _ math_token _ {% v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE") %}
@@ -84,8 +86,10 @@ func
 ### Operators ---------------------------------------------------------------------------------------
 
 op
- -> _ %plus _ 	{% v=> ({ kind: 'operator', type: 'plus' }) %}
-  | _ %minus _ 	{% v=> ({ kind: 'operator', type: 'minus' }) %}
+ -> _ %plus _ 		{% v=> ({ kind: 'operator', type: 'plus' } ) %}
+  | _ %minus _ 		{% v=> ({ kind: 'operator', type: 'minus' }	) %}
+  | _ %multiply _ 	{% v=> ({ kind: 'operator', type: 'multiply' } ) %}
+  | _ %divide _ 	{% v=> ({ kind: 'operator', type: 'divide' } ) %}
 
 
 ### Syntax ------------------------------------------------------------------------------------------
