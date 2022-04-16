@@ -1,3 +1,5 @@
+import invariant from 'ts-invariant';
+
 export interface IBuffer {
   data: string;
 }
@@ -7,13 +9,17 @@ export interface IExpression extends INode {
   right: IExpression | IPrimitive;
 }
 
+export interface IAssignable extends INode, IExpression {
+  assignments: INode[];
+}
+
 export interface IPrimitive extends INode {
   kind: 'primitive';
   type: 'number' | 'array' | 'func' | 'ref';
 }
 
 export interface INode {
-  kind: 'primitive' | 'operator' | 'expr' | 'newline';
+  kind: 'primitive' | 'operator' | 'expr' | 'newline' | 'store';
   value: any;
 }
 
@@ -35,6 +41,12 @@ export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
     return;
   }
 
+  // Validate node has kind
+  invariant(
+    node.kind,
+    `Cannot build node. Node kind not set:\n(${JSON.stringify(node)})`
+  );
+
   // Handle node by kind
   switch (node.kind) {
     case 'expr':
@@ -46,14 +58,29 @@ export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
     case 'primitive':
       buildPrimitive(node as IPrimitive, buffer);
       break;
+    case 'store':
+      buildStore(node as IAssignable, buffer);
+      break;
     case 'newline':
       buffer.data += '\n';
       break;
     default:
       throw `Failed to build node. Unhandled node kind:\n ${JSON.stringify(
-        node
+        node.kind ?? node
       )}`;
   }
+};
+
+export const buildStore = (node: IAssignable, buffer: IBuffer) => {
+  buffer.data += 'const store = {};\n';
+
+  node.assignments.forEach((a) => buildAssignment(a as IAssignable, buffer));
+};
+
+export const buildAssignment = (node: IAssignable, buffer: IBuffer) => {
+  buffer.data += `store['${node.left.value}'] = `;
+  buildNode(node.right, buffer);
+  buffer.data += ';\n';
 };
 
 export const buildExpression = (node: IExpression, buffer: IBuffer) => {
@@ -92,8 +119,6 @@ export const buildOperator = (node: INode, buffer: IBuffer) => {
 };
 
 export const buildPrimitive = (node: IPrimitive, buffer: IBuffer) => {
-  console.log('[primitive]', node);
-
   switch (node.type) {
     case 'number':
       buffer.data += node.value;
