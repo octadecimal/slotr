@@ -55,6 +55,7 @@ expr
 math_token
   -> number	{% id %}
    | ref	{% id %}
+   | exprs  {% id %}
 
 math
   -> _ op _ math_token _ {% v=> v.filter(d => d !== "MANSPACE" && d !== "OPTSPACE") %}
