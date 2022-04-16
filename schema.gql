@@ -9,6 +9,7 @@ type Model {
 }
 
 type Mutation {
+  compileModel(raw: String!): String!
   createEntity: Model!
 }
 

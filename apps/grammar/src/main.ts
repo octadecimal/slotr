@@ -27,5 +27,5 @@ writeFileSync('out.js', format(compiled, { parser: 'babel' }));
 console.log('[/COMPILE]'); */
 
 const file = readFileSync('test2.slotr');
-const js = compile(file.toString(), grammar, true);
+const js = compile(file.toString(), true);
 writeFileSync('out.js', format(js, { parser: 'babel' }));

@@ -1,3 +1,6 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import grammar = require('../../../grammar.js');
 import invariant from 'ts-invariant';
 import { Grammar, Parser } from 'nearley';
 
@@ -43,7 +46,7 @@ export interface INode {
   value: any;
 }
 
-export const compile = (raw: string, grammar: Grammar, debug = false) => {
+export const compile = (raw: string, debug = false) => {
   if (debug) {
     console.log('[RAW]');
     console.log(raw);
@@ -175,7 +178,7 @@ export const buildAction = (node: IAction, buffer: IBuffer) => {
       buffer.data += '}';
     }
 
-    buffer.data += `)\n`;
+    buffer.data += `, store)\n`;
   }
 };
 

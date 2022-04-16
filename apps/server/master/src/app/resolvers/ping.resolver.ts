@@ -1,5 +1,6 @@
+import { compile } from '@slotr/dsl';
 import { nanoid } from 'nanoid';
-import { Mutation, Query, Resolver } from 'type-graphql';
+import { Arg, Mutation, Query, Resolver } from 'type-graphql';
 import { Entity } from '../entities/Entity';
 import { Model, ModelEntity } from '../entities/Model';
 
@@ -18,5 +19,12 @@ export class PingResolver {
     console.log('[model]', model);
     model.save();
     return model;
+  }
+
+  @Mutation(() => String)
+  public compileModel(@Arg('raw') raw: string) {
+    const result = compile(raw, true);
+    console.log('RESULT', result);
+    return result;
   }
 }
