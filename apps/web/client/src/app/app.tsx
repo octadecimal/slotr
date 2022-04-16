@@ -1,11 +1,23 @@
 import { gql, useMutation } from '@apollo/client';
-import { AppShell, Button, Group, Header, Navbar } from '@mantine/core';
+import {
+  Alert,
+  AppShell,
+  Button,
+  Group,
+  Header,
+  Navbar,
+  Stack,
+} from '@mantine/core';
 import Editor from '@monaco-editor/react';
 import { useState } from 'react';
 import './app.css';
 import { JsEditor } from './components/JsEditor';
 import { SlotrEditor } from './components/SlotrEditor';
 import { useGrammar } from './hooks/useGrammar';
+import * as dsl from '@slotr/dsl';
+
+import grammar from '../../../../../grammar.js';
+console.log('GRAMMAR', grammar);
 
 const RAW =
   'store:\na: 5\nb: 3\nc: 9\n\nlifecycle:\ncoolStuff:\ndo: spin\nparams:\na: $a\nb: $b\nneatStuff:\ndo: count\nparams:\na: 5\nb: 6';
@@ -64,11 +76,22 @@ export function App() {
           run
         </Button>
       </Group>
+      <Stack>
+        {compileStatus.error?.message && (
+          <Alert title="Compile error" color="red">
+            <pre>{compileStatus.error.message}</pre>
+          </Alert>
+        )}
+        {/* {runStatus.error && <div>uh oh</div>} */}
+      </Stack>
       <Group>
         <SlotrEditor
           id="main"
           text={slotrCode}
-          onChange={(v) => setSlotrCode(v ?? '')}
+          onChange={(v) => {
+            // dsl.compile(v ?? '');
+            setSlotrCode(v ?? '');
+          }}
         />
         <JsEditor
           id="js"

@@ -55,7 +55,7 @@ export const compile = (raw: string, pretty = false, debug = false) => {
   }
 
   // Generate AST
-  const parser = new Parser(grammar);
+  const parser = new Parser(grammar as any);
 
   // Parse AST
   parser.feed(raw + '\n');
