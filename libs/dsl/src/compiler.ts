@@ -1,6 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-import grammar = require('../../../grammar.js');
+// import grammar = require('../../../grammar.js');
 import invariant from 'ts-invariant';
 import { Grammar, Parser } from 'nearley';
 import { format } from 'prettier';
@@ -47,7 +47,14 @@ export interface INode {
   value: any;
 }
 
-export const compile = (raw: string, pretty = false, debug = false) => {
+export const compile = (
+  raw: string,
+  grammar: Grammar,
+  pretty = false,
+  debug = false
+) => {
+  console.time('compile');
+
   if (debug) {
     console.log('[RAW]');
     console.log(raw);
@@ -80,6 +87,8 @@ export const compile = (raw: string, pretty = false, debug = false) => {
   if (pretty) {
     buffer.data = format(buffer.data, { parser: 'babel' });
   }
+
+  console.timeEnd('compile');
 
   // Return raw buffer data
   return buffer.data;

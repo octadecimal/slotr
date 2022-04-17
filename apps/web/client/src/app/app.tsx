@@ -16,8 +16,8 @@ import { SlotrEditor } from './components/SlotrEditor';
 import { useGrammar } from './hooks/useGrammar';
 import * as dsl from '@slotr/dsl';
 
-import grammar from '../../../../../grammar.js';
-console.log('GRAMMAR', grammar);
+import GRAMMAR from '../../../../../grammar.js';
+console.log('GRAMMAR', GRAMMAR);
 
 const RAW =
   'store:\na: 5\nb: 3\nc: 9\n\nlifecycle:\ncoolStuff:\ndo: spin\nparams:\na: $a\nb: $b\nneatStuff:\ndo: count\nparams:\na: 5\nb: 6';
@@ -89,7 +89,7 @@ export function App() {
           id="main"
           text={slotrCode}
           onChange={(v) => {
-            // dsl.compile(v ?? '');
+            dsl.compile(v ?? '', GRAMMAR as any);
             setSlotrCode(v ?? '');
           }}
         />
