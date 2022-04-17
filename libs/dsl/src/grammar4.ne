@@ -35,7 +35,7 @@ process
   -> if
 
 if
-  -> %word _ %assign _ condition
+  -> DECL _ condition
 
 conditions
   -> condition
@@ -43,38 +43,42 @@ conditions
 
 condition
   -> expression
-   | condition _ cmp _ expression
-   | LP condition _ cmp _ expression RP
+   | condition _ CMP _ expression
+   | LP condition _ CMP _ expression RP
+
+expressions
+  -> expression
+   | expressions expression
 
 expression
-  -> expr
-   | expression expr
-
-expr
   -> primitive
-   | expr op expr
-   | op:? LP expr RP
+   | expression OP expression
+   | OP:? LP expression RP
+
 
 primitive
   -> %number                 {% v=> ({ type: 'number' }) %}
    | %ref                    {% v=> ({ type: 'ref' }) %}
 
 
-### Operators ---------------------------------------------------------------------------------------
+### Syntax ----------------------------------------------------------------------------------------
 
-op
+OP
  -> _ %plus _                 {% v => ({ kind: 'operator', value: 'plus' } ) %}
   | _ %minus _                {% v => ({ kind: 'operator', value: 'minus' } ) %}
   | _ %multiply _             {% v => ({ kind: 'operator', value: 'multiply' } ) %}
   | _ %divide _               {% v => ({ kind: 'operator', value: 'divide' } ) %}
 
-cmp
+CMP
  -> _ %and _
   | _ %or _
   | _ %lt _
   | _ %gt _
   | _ %lte _
   | _ %gte _
+
+DECL
+  -> _ %word _ %assign _
 
 
 ### Scope -------------------------------------------------------------------------------------------
