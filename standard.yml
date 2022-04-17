@@ -1,0 +1,75 @@
+# Notes and requirements
+#
+# EXPRESSIONS can be nested, evaluated, and reduced
+#     1 + 1
+#     ($a + $b) + 5
+#
+# OPERATIONS have a left-side operator and a right-side expression
+#     -= 1
+#     *= ($a + $b) * 3
+#
+# OPERATORS denote a particular operations
+#     +=
+#     -=
+#
+# CONDITIONS can be nested and reduce to a single boolean
+# [expression] [operator] [expression]
+#     1 || 2
+#     $a >= 3
+#     ($a && $b) || $c
+
+store:
+  balance: 1000
+  visArea: []
+  wins: []
+  customVisArea: createVisArea(5 3)
+  scatterCount: 0
+  gameState: 0
+  freeSpinsRemaining: 0
+
+lifecycle:
+  # Deduct player balance if in base game
+  deductWager:
+    if:
+      gameState: 0
+    set:
+      balance: -= 1
+
+  # Deduct free spins remaining if in bonus
+  deductFreeSpins:
+    if:
+      gameState: 1 || 2
+    set:
+      freeSpinsRemaining: -= 1
+
+  # Perform a spin
+  spin:
+    do: spin
+
+  # Evaluate wins
+  wins:
+    do: evaluateWins
+    params:
+      target: wins
+      source: visArea
+
+  # Count scatters to detect free spins trigger
+  countScatters:
+    do: countSymbols
+    params:
+      target: visArea
+      source: scatterCount
+
+  # Trigger bonus if enough scatters and in base game
+  triggerFreeSpins:
+    if:
+      gameState: 0
+      scatterCount: (>= 3)
+    set:
+      gameState: 1
+      freeSpinsRemaining: += 5
+
+  # End free spins if no free spins remain
+  endFreeSpins:
+    if:
+      gameState: 2

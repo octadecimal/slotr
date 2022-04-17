@@ -1,0 +1,26 @@
+store:
+  visArea: []                             # Default vis area
+  customVisArea: createVisArea(5 3)       # Custom vis area
+  scatterCount: 0                         # The number of visible scatters on screen
+  gameState: 0                            # Current game state. base=0 bonusTriggered=1 bonusActive=2 bonusComplete=3
+
+lifecycle:
+  # Perform a spin
+  spin:
+    do: spin
+
+  # Count scatters to detect bonus trigger
+  countScatters:
+    do: countSymbols
+    params:
+      target: visArea
+      source: scatterCount
+  
+  # Trigger bonus if enough scatters and in base game
+  triggerFreeSpins:
+    do: mutate
+    if:
+      scatterCount: >= 3
+    params:
+      target: gameState
+      value: 1
