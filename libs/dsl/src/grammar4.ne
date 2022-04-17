@@ -44,6 +44,7 @@ conditions
 condition
   -> expression
    | condition _ cmp _ expression
+   | LP condition _ cmp _ expression RP
 
 expression
   -> expr
