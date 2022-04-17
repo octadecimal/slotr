@@ -5,6 +5,7 @@ import invariant from 'ts-invariant';
 import { Grammar, Parser } from 'nearley';
 import { format } from 'prettier';
 import { sha512 } from 'js-sha512';
+import { promises as fsPromises } from 'fs';
 
 export interface IBuffer {
   inHash: string;
@@ -50,7 +51,7 @@ export interface INode {
   value: any;
 }
 
-export const compile = (
+export const compile = async (
   raw: string,
   grammar: Grammar,
   pretty = false,
@@ -90,13 +91,30 @@ export const compile = (
     console.log(buffer);
     console.log('[/COMPILE]');
   }
+  console.timeEnd('compile');
+
+  // Get effects
+  const effectFiles = await Promise.all(
+    buffer.effects.map((e) =>
+      fsPromises.readFile(`libs/effects/src/lib/${e}.js`)
+    )
+  );
+
+  // Get effects
+  effectFiles.forEach((file) => {
+    buffer.data += `\n${file.toString()}\n`;
+  });
+
+  // Attach program
+  buffer.data += `\nconst program = {store,lifecycle}`;
+  buffer.data += `\nglobal['slotr'] = { program }\n`;
 
   // Format and write
+  console.time('write');
   const formatted = format(buffer.data, { parser: 'babel' });
   buffer.data = formatted;
   buffer.data += `\n // Output hash: ${sha512(buffer.data)}`;
-
-  console.timeEnd('compile');
+  console.timeEnd('write');
 
   // Return raw buffer data
   return buffer.data;
@@ -145,12 +163,6 @@ export const buildNode = (node: INode | INode[], buffer: IBuffer) => {
 export const buildModel = (node: IModel, buffer: IBuffer) => {
   buildStore(node.store, buffer);
   buildLifecycle(node.lifecycle, buffer);
-
-  buffer.data += `\n // Effects used:\n`;
-  buffer.effects.forEach((e) => (buffer.data += `// ${e}\n`));
-
-  buffer.data += `\nconst program = {store,lifecycle}`;
-  buffer.data += `\nglobal['slotr'] = { program }\n`;
 };
 
 export const buildStore = (node: IAssignable, buffer: IBuffer) => {
