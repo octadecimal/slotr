@@ -17,7 +17,7 @@ import { useGrammar } from './hooks/useGrammar';
 import * as dsl from '@slotr/dsl';
 
 import GRAMMAR from '../../../../../grammar.js';
-console.log('GRAMMAR', GRAMMAR);
+// const GRAMMAR = require('../../../grammar.js');
 
 const RAW =
   'store:\na: 5\nb: 3\nc: 9\n\nlifecycle:\ncoolStuff:\ndo: spin\nparams:\na: $a\nb: $b\nneatStuff:\ndo: count\nparams:\na: 5\nb: 6';

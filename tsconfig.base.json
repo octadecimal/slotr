@@ -18,6 +18,7 @@
       "@slotr/api": ["libs/api/src/index.ts"],
       "@slotr/core": ["libs/core/src/index.ts"],
       "@slotr/dsl": ["libs/dsl/src/index.ts"],
+      "@slotr/effects": ["libs/effects/src/index.ts"],
       "@slotr/game/core": ["libs/game/core/src/index.ts"],
       "@slotr/game/poker": ["libs/game/poker/src/index.ts"],
       "@slotr/game/slots": ["libs/game/slots/src/index.ts"],

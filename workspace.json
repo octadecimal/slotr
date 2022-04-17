@@ -4,6 +4,7 @@
     "api": "libs/api",
     "core": "libs/core",
     "dsl": "libs/dsl",
+    "effects": "libs/effects",
     "game-core": "libs/game/core",
     "game-poker": "libs/game/poker",
     "game-slots": "libs/game/slots",

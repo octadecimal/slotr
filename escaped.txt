@@ -1,1 +1,0 @@
-"store:\na: 5\nb: 3\nc: 9\n\nlifecycle:\ncoolStuff:\ndo: spin\nparams:\na: $a\nb: $b\nneatStuff:\ndo: count\nparams:\na: 5\nb: 6"
