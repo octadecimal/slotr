@@ -2,19 +2,19 @@
 // Input hash: 193209f882f7ef11cc9bc6422a02279b8596eb759fcc17618197ee6257281a998dc9a2576e75ff2511270bd2d3da6fcdb1c7e9afdf55aa0f6d965ef758f38578
 
 const store = {};
-store['a'] = 5;
-store['b'] = 3;
-store['c'] = 9;
+store["a"] = 5;
+store["b"] = 3;
+store["c"] = 9;
 
 function lifecycle() {
   // coolStuff
-  spin({ a: store['a'], b: store['b'] }, store);
+  spin({ a: store["a"], b: store["b"] }, store);
   // neatStuff
   count({ a: 5, b: 6 }, store);
 }
 
 function spin(params, store) {
-  console.log('cool spin!');
+  console.log("cool spin!");
 
   let highest = Math.random();
   for (let i = 0; i < 1_000_000_000; i++) {
@@ -22,20 +22,19 @@ function spin(params, store) {
     highest = Math.max(highest, rand);
   }
 
-  console.log('highest:', highest);
-  console.log('params:', params);
-  console.log('store:', store);
+  console.log("highest:", highest);
+  console.log("params:", params);
+  console.log("store:", store);
 }
 
 function count(params, store) {
-  console.log('cool count!');
-  console.log('params:', params);
-  console.log('store:', store);
+  console.log("cool count!");
+  console.log("params:", params);
+  console.log("store:", store);
 }
 
 const program = { store, lifecycle };
-global['slotr'] = { program };
+global["slotr"] = { program };
 
-program.lifecycle();
-
-// Output hash: f02ddb3cb9c268c244590e6c5788842f2d7d5e1a836f2e4b36ad2a0779317ace4d0b16a902ab82489739a771f61fa5a72a4bece7f402bc9671a51a5fa8256c8e
+// in:  193209f882f7ef11cc9bc6422a02279b8596eb759fcc17618197ee6257281a998dc9a2576e75ff2511270bd2d3da6fcdb1c7e9afdf55aa0f6d965ef758f38578
+// out: a9e1b99fdd04ac01e7bf7e4b890485ded2d7915686069fd884c243202cedca8f64a6c5ed364b28b90c7f7e712204211a2f563c87f9d43bbe3736e78c8f96e72a

@@ -6,6 +6,7 @@ import { Grammar, Parser } from 'nearley';
 import { format } from 'prettier';
 import { sha512 } from 'js-sha512';
 import { promises as fsPromises } from 'fs';
+import { minify } from 'uglify-js';
 
 export interface IBuffer {
   inHash: string;
@@ -112,8 +113,15 @@ export const compile = async (
   // Format and write
   console.time('write');
   const formatted = format(buffer.data, { parser: 'babel' });
+  /* const formatted = minify(buffer.data, {
+    compress: {
+      drop_console: true,
+      drop_debugger: true,
+    },
+  }).code; */
   buffer.data = formatted;
-  buffer.data += `\n // Output hash: ${sha512(buffer.data)}`;
+  buffer.data += `\n // in:  ${buffer.inHash}`;
+  buffer.data += `\n // out: ${sha512(buffer.data)}`;
   console.timeEnd('write');
 
   // Return raw buffer data
