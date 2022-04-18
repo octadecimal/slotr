@@ -6,6 +6,8 @@
     "preinstall": "npm add -g nearley",
     "dsl:lex": "nearleyc libs/dsl/src/grammar3.ne -o grammar.js",
     "dsl:parse": "yarn dsl:lex && echo 0",
+    "grammar:build": "nearleyc libs/dsl/src/grammar4.ne -o grammar.js",
+    "grammar:test": "yarn grammar:build && nx test dsl",
     "grammar:run": "rimraf dist/apps/grammar/main.js && yarn dsl:lex && yarn nx build grammar --skip-nx-cache && node dist/apps/grammar/main.js"
   },
   "private": true,

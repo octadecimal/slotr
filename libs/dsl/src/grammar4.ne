@@ -32,7 +32,19 @@ const lexer = moo.compile({
 @lexer lexer
 
 process
-  -> if
+  #-> number {% id %}
+  -> program
+   | debugger {% id %}
+
+program
+  -> "store" _ %assign
+  
+debugger
+  -> NL:? "DEBUG" ASSIGN NL:? _ debug:* {% v=> ({ kind: 'debug', items: v[5] }) %}
+
+debug
+  -> "number" ASSIGN number 		 {% v => ({ test: 'number', value: v[2] }) %}
+   | "expression" ASSIGN expression  {% v => ({ test: 'expression', value: v[2] }) %}
 
 if
   -> DECL _ condition
@@ -63,6 +75,8 @@ primitive
 
 ### Syntax ----------------------------------------------------------------------------------------
 
+number -> %number             {% v => ({ kind: 'primitive', type: 'number', value: v[0].value, token: v[0] }) %}
+
 OP
  -> _ %plus _                 {% v => ({ kind: 'operator', value: 'plus' } ) %}
   | _ %minus _                {% v => ({ kind: 'operator', value: 'minus' } ) %}
@@ -78,7 +92,10 @@ CMP
   | _ %gte _
 
 DECL
-  -> _ %word _ %assign _
+  -> _ %word ASSIGN
+
+ASSIGN
+  -> _ %assign _
 
 
 ### Scope -------------------------------------------------------------------------------------------

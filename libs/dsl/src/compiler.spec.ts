@@ -1,11 +1,28 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-import { readFileSync } from 'fs';
-import { compile } from './compiler';
+import { Parser } from 'nearley';
+import GRAMMAR = require('../../../grammar.js');
 
 describe('compiler', () => {
-  it('should work', () => {
-    const data = readFileSync('test2.slotr');
-    compile(data.toString(), true);
+  const parse = (code: string) => {
+    const parser = new Parser(GRAMMAR as any);
+    parser.feed(code);
+    return parser.results[0];
+  };
+
+  describe('expressions', () => {
+    it('handle numeric primitive', () => {
+      const ast = parse(`
+      DEBUG:
+        EXPR: 5
+    `);
+      expect(ast).toBeDefined();
+    });
+
+    it('handle numeric primitive parens', () => {
+      const ast = parse(`
+      DEBUG:
+        EXPR: (5)
+    `);
+      expect(ast).toBeDefined();
+    });
   });
 });
