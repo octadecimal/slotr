@@ -1,7 +1,7 @@
 import { AST } from '@slotr/compiler/core';
 import { grammar } from '@slotr/compiler/source/nearley';
 import { compile } from '@slotr/compiler/target/js';
-import { readFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { Grammar, Parser } from 'nearley';
 import yargs from 'yargs';
 
@@ -38,6 +38,7 @@ export const run = async () => {
 
   console.log('---- OUT ----');
   console.log(output.raw);
+  writeFileSync(a.output, output.raw);
 };
 
 run();

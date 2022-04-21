@@ -5,6 +5,14 @@ import grammar from './grammar';
 describe('nearley grammar', () => {
   let parser: Parser;
 
+  const parse = (test: string, source: string) => {
+    parser.feed(`__TEST__ ${test} ${source}`);
+    const ast: AST = parser.results[0];
+    expect(ast).toBeDefined();
+    expect(ast).toHaveLength(1);
+    return ast;
+  };
+
   beforeEach(() => {
     parser = new Parser(grammar as unknown as Grammar);
   });
@@ -30,7 +38,6 @@ describe('nearley grammar', () => {
 
       // Get term
       const expression = ast[0] as IExpression;
-      console.log(JSON.stringify(expression, null, 2));
       expect(expression.kind).toBe(NodeKind.EXPRESSION);
       expect(expression.type).toBe(ExpressionType.TERM);
 
@@ -44,6 +51,30 @@ describe('nearley grammar', () => {
 
       // Right
       expect(expression.right).toBeUndefined();
+    });
+
+    it('should handle compound addition terms', () => {
+      const ast = parse('EXPR', '1+2');
+      console.log(JSON.stringify(ast, null, 2));
+
+      const expression = ast[0] as IExpression;
+      expect(expression.kind).toBe(NodeKind.EXPRESSION);
+      expect(expression.type).toBe(ExpressionType.JOIN);
+      expect(expression.left).toBeDefined();
+      expect(expression.op).toBeDefined();
+      expect(expression.right).toBeDefined();
+    });
+
+    it('should handle (1+2)-3', () => {
+      const ast = parse('EXPR', '(1+2)');
+      console.log(JSON.stringify(ast, null, 2));
+
+      const expression = ast[0] as IExpression;
+      expect(expression.kind).toBe(NodeKind.EXPRESSION);
+      expect(expression.type).toBe(ExpressionType.JOIN);
+      expect(expression.left).toBeDefined();
+      expect(expression.op).toBeDefined();
+      expect(expression.right).toBeDefined();
     });
   });
 });

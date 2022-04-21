@@ -9,6 +9,9 @@ declare var ref: any;
 declare var and: any;
 declare var or: any;
 declare var plus: any;
+declare var minus: any;
+declare var multiply: any;
+declare var divide: any;
 declare var space: any;
 declare var newline: any;
 
@@ -81,10 +84,12 @@ const grammar: Grammar = {
     {"name": "main", "symbols": ["program", "_", "main$ebnf$2"], "postprocess": id},
     {"name": "test$ebnf$1", "symbols": []},
     {"name": "test$ebnf$1", "symbols": ["test$ebnf$1", "NL"], "postprocess": (d) => d[0].concat([d[1]])},
-    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"EXPR"}, "test$ebnf$1", "EXPR"], "postprocess": v => v[4]},
+    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"EXPR"}, "_", "test$ebnf$1", "EXPR"], "postprocess": v => v[5]},
     {"name": "program", "symbols": ["FUNC"]},
     {"name": "STORE", "symbols": [{"literal":"store"}, "_", {"literal":":"}, "_", "EXPR"]},
-    {"name": "EXPR", "symbols": ["EXPR", "_", "OP", "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] })},
+    {"name": "EXPR$ebnf$1", "symbols": ["OP"], "postprocess": id},
+    {"name": "EXPR$ebnf$1", "symbols": [], "postprocess": () => null},
+    {"name": "EXPR", "symbols": ["EXPR", "_", "EXPR$ebnf$1", "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] })},
     {"name": "EXPR", "symbols": ["TERM"], "postprocess": v=> ({ kind: 'expression', type: 'term', left: v[0] })},
     {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'term', type: 'expression', left: v[2] })},
     {"name": "TERM", "symbols": [{"literal":"("}, "_", {"literal":")"}]},
@@ -102,6 +107,9 @@ const grammar: Grammar = {
     {"name": "AND", "symbols": [(lexer.has("and") ? {type: "and"} : and)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "and", token: v[0] })},
     {"name": "OR", "symbols": [(lexer.has("or") ? {type: "or"} : or)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "or", token: v[0] })},
     {"name": "OP", "symbols": [(lexer.has("plus") ? {type: "plus"} : plus)], "postprocess": v=> ({ ...node('operator', 'add'), value: "+", token: v[0] })},
+    {"name": "OP", "symbols": [(lexer.has("minus") ? {type: "minus"} : minus)], "postprocess": v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] })},
+    {"name": "OP", "symbols": [(lexer.has("multiply") ? {type: "multiply"} : multiply)], "postprocess": v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] })},
+    {"name": "OP", "symbols": [(lexer.has("divide") ? {type: "divide"} : divide)], "postprocess": v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] })},
     {"name": "_$ebnf$1", "symbols": [(lexer.has("space") ? {type: "space"} : space)], "postprocess": id},
     {"name": "_$ebnf$1", "symbols": [], "postprocess": () => null},
     {"name": "_", "symbols": ["_$ebnf$1"], "postprocess": v=> node('whitespace', 'optional')},

@@ -8,7 +8,9 @@
     "test": "nx test",
     "grammar:nearley": "nearleyc libs/compiler/source/nearley/src/grammar.ne -o libs/compiler/source/nearley/src/grammar.ts",
     "pretest:nearley": "yarn grammar:nearley",
-    "test:nearley": "nx test compiler-source-nearley"
+    "test:nearley": "nx test compiler-source-nearley",
+    "build:slotrc": "yarn grammar:nearley && nx build cli-slotrc",
+    "run:slotrc": "node dist/apps/cli/slotrc/main.js --input test.slotr --output test.js"
   },
   "private": true,
   "dependencies": {

@@ -8,6 +8,7 @@ import {
   ITerm,
   NodeKind,
   OperatorType,
+  TermType,
 } from '@slotr/compiler/core';
 import invariant from 'ts-invariant';
 
@@ -28,7 +29,9 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
     return;
   }
 
-  invariant(node, `Unhandled node: ${node}`);
+  if (!node) {
+    throw new Error('Undefined node.');
+  }
 
   switch (node.kind) {
     case NodeKind.EXPRESSION:
@@ -53,8 +56,11 @@ const writeExpression = (node: IExpression, buffer: CompileBuffer) => {
 
   writeNode(node.left, buffer);
 
-  if (node.op && node.right) {
+  if (node.op) {
     writeNode(node.op, buffer);
+  }
+
+  if (node.right) {
     writeNode(node.right, buffer);
   }
 
@@ -62,7 +68,16 @@ const writeExpression = (node: IExpression, buffer: CompileBuffer) => {
 };
 
 const writeTerm = (node: ITerm, buffer: CompileBuffer) => {
-  writeNode(node.value, buffer);
+  switch (node.type) {
+    case TermType.EXPRESSION:
+      writeNode(node.left, buffer);
+      break;
+    case TermType.PRIMITIVE:
+      writeNode(node.value, buffer);
+      break;
+    default:
+      throw new Error(`Unhandled term.\n${JSON.stringify(node, null, 2)}`);
+  }
 };
 
 const writeOperator = (node: IOperator, buffer: CompileBuffer) => {

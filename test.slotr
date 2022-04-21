@@ -1,3 +1,1 @@
-__TEST__ EXPR
-
-1+2
+__TEST__ EXPR 1*(2/3)
