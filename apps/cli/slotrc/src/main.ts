@@ -21,24 +21,30 @@ const args = yargs(process.argv.slice(2)).options({
 }).argv;
 
 export const run = async () => {
+  // Args
   const a = await args;
 
-  console.log('---- source ----');
+  // Read
   const source = readFileSync(a.input);
-  console.log(source.toString());
 
+  // Parse
+  const ast = fromNearley(source.toString());
+
+  // Compile
+  const output = toJS(ast);
+
+  // Write
+  writeFileSync(a.output, output.raw);
+};
+
+const fromNearley = (source: string) => {
   const parser = new Parser(grammar.default as unknown as Grammar);
   parser.feed(source.toString() + '\n');
-  const ast: AST = parser.results[0];
+  return parser.results[0] as AST;
+};
 
-  console.log('---- ast ----');
-  console.log(ast);
-
-  const output = compile(ast);
-
-  console.log('---- OUT ----');
-  console.log(output.raw);
-  writeFileSync(a.output, output.raw);
+const toJS = (ast: AST) => {
+  return compile(ast);
 };
 
 run();
