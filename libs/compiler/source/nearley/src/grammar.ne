@@ -1,4 +1,5 @@
 @preprocessor typescript
+
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
@@ -37,15 +38,17 @@ const expr = (left, right) => ({ kind: "EXPR", left, right })
 ### Entry -----------------------------------------------------------------------------------------
 
 main 
-  -> test _ NL:*    {% v=>[v[0]] %}
-   | program _ NL:* {% id %}
-#main -> EXPR {% id %}
+  -> program _ NL:* {% id %}
+   | test _ NL:*    {% id %}
+
+#main -> FUNC {% id %}
 
 
 ### Testing ---------------------------------------------------------------------------------------
 
 test 
-   -> "__TEST__" _ "EXPR" _ NL:* EXPR {% v => v[5] %}
+   -> "__TEST__" _ "EXPR" _ NL:? EXPR {% v => v[5] %}
+    | "__TEST__" _ "FUNC" _ NL:? FUNC {% v => v[5] %}
 
 
 ### Program ---------------------------------------------------------------------------------------
@@ -75,7 +78,7 @@ TERM
   -> "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
   
    # An empty set of parenthesis.
-   | "(" _ ")"
+   | "(" _ ")" {% v => "empty parens to WIP" %}
    
    # Any primitive literal.
    | PRIM {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
@@ -83,8 +86,8 @@ TERM
 # Function
 # Accepts zero or more expressions, each as an individual argument.
 FUNC
- -> WORD _ "(" _ (EXPR _):* _ ")"
-
+ -> WORD _ "(" _ (TERM _):* _ ")" {% v => ({ kind: "function", type: v[0].value, args: v[4].map(a => a[0]) }) %}
+ 
 
 ### Syntax ----------------------------------------------------------------------------------------
 

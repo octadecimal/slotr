@@ -31,10 +31,10 @@ export const run = async () => {
   const ast = fromNearley(source.toString());
 
   // Compile
-  const output = toJS(ast);
+  const compiled = toJS(ast);
 
   // Write
-  writeFileSync(a.output, output.raw);
+  writeFileSync(a.output, compiled.raw);
 };
 
 const fromNearley = (source: string) => {

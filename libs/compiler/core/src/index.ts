@@ -10,3 +10,4 @@ export * from './api/types/PrimitiveType';
 export * from './api/types/TermType';
 export * from './AST';
 export * from './CompileBuffer';
+export * from './CompileOptions';
