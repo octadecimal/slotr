@@ -1,9 +1,9 @@
 {
   "version": 2,
   "projects": {
+    "cli-slotrc": "apps/cli/slotrc",
     "client-app": "apps/client/app",
     "client-app-e2e": "apps/client/app-e2e",
-    "compiler-api": "libs/compiler/api",
     "compiler-core": "libs/compiler/core",
     "compiler-source-chevrotain": "libs/compiler/source/chevrotain",
     "compiler-source-nearley": "libs/compiler/source/nearley",

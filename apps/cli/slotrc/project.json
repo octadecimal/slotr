@@ -1,0 +1,52 @@
+{
+  "root": "apps/cli/slotrc",
+  "sourceRoot": "apps/cli/slotrc/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/node:webpack",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/cli/slotrc",
+        "main": "apps/cli/slotrc/src/main.ts",
+        "tsConfig": "apps/cli/slotrc/tsconfig.app.json",
+        "assets": ["apps/cli/slotrc/src/assets"]
+      },
+      "configurations": {
+        "production": {
+          "optimization": true,
+          "extractLicenses": true,
+          "inspect": false,
+          "fileReplacements": [
+            {
+              "replace": "apps/cli/slotrc/src/environments/environment.ts",
+              "with": "apps/cli/slotrc/src/environments/environment.prod.ts"
+            }
+          ]
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nrwl/node:node",
+      "options": {
+        "buildTarget": "cli-slotrc:build"
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/cli/slotrc/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/apps/cli/slotrc"],
+      "options": {
+        "jestConfig": "apps/cli/slotrc/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

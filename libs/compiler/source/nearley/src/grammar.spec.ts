@@ -1,6 +1,6 @@
-import grammar from './grammar';
+import { AST, ExpressionType, IExpression, NodeKind, TermType } from '@slotr/compiler/core';
 import { Grammar, Parser } from 'nearley';
-import { INode, IExpression, NodeKind, ExpressionType, TermType, AST } from '@slotr/compiler/api';
+import grammar from './grammar';
 
 describe('nearley grammar', () => {
   let parser: Parser;

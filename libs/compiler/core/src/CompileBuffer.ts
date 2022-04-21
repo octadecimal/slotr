@@ -9,6 +9,13 @@ export class CompileBuffer {
   }
 
   /**
+   * Returns the buffer.
+   */
+  public get raw() {
+    return this._buffer;
+  }
+
+  /**
    * Writes to the buffer.
    * @param value Value to be written.
    */

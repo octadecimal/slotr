@@ -1,18 +1,24 @@
-import { AST, IExpression, INode, IPrimitive, ITerm, NodeKind } from '@slotr/compiler/api';
-import { CompileBuffer } from '@slotr/compiler/core';
+import { AST, CompileBuffer, IExpression, INode, IPrimitive, ITerm, NodeKind } from '@slotr/compiler/core';
 import invariant from 'ts-invariant';
 
 export const compile = (ast: AST): CompileBuffer => {
+  console.log('---- compile ----');
+  console.log(ast);
   const buffer = new CompileBuffer();
-  writeNode(ast.nodes, buffer);
+  writeNode(ast, buffer);
   return buffer;
 };
 
-const writeNode = (node: INode | INode[], buffer: CompileBuffer) => {
+const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
+  console.log('---- node ----');
+  console.log(node);
+
   if (Array.isArray(node)) {
     node.forEach(node => writeNode(node, buffer));
     return;
   }
+
+  invariant(node, `Unhandled node: ${node}`);
 
   switch (node.kind) {
     case NodeKind.EXPRESSION:
@@ -28,7 +34,6 @@ const writeNode = (node: INode | INode[], buffer: CompileBuffer) => {
       break;
 
     default:
-      invariant(!node.kind, `Unhandled node: ${node}`);
       invariant(false, `Unhandled node kind: ${node.kind}`);
   }
 };

@@ -15,7 +15,6 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@slotr/compiler/api": ["libs/compiler/api/src/index.ts"],
       "@slotr/compiler/core": ["libs/compiler/core/src/index.ts"],
       "@slotr/compiler/source/chevrotain": ["libs/compiler/source/chevrotain/src/index.ts"],
       "@slotr/compiler/source/nearley": ["libs/compiler/source/nearley/src/index.ts"],
