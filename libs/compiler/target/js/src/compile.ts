@@ -37,7 +37,7 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
       writeTerm(node as ITerm, buffer);
       break;
     case NodeKind.FUNCTION:
-      writeFuntion(node as IFunction, buffer);
+      writeFunction(node as IFunction, buffer);
       break;
     case NodeKind.PRIMITIVE:
       writePrimitive(node as IPrimitive, buffer);
@@ -79,7 +79,7 @@ const writeTerm = (node: ITerm, buffer: CompileBuffer) => {
   }
 };
 
-const writeFuntion = (node: IFunction, buffer: CompileBuffer) => {
+const writeFunction = (node: IFunction, buffer: CompileBuffer) => {
   buffer.write(node.type);
   buffer.write('(');
 
