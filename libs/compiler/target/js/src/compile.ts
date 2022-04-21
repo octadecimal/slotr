@@ -13,17 +13,12 @@ import {
 import invariant from 'ts-invariant';
 
 export const compile = (ast: AST): CompileBuffer => {
-  console.log('---- compile ----');
-  console.log(ast);
   const buffer = new CompileBuffer();
   writeNode(ast, buffer);
   return buffer;
 };
 
 const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
-  console.log('---- node ----');
-  console.log(node);
-
   if (Array.isArray(node)) {
     node.forEach(node => writeNode(node, buffer));
     return;
