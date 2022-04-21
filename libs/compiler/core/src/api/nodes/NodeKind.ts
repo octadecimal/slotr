@@ -3,4 +3,5 @@ export enum NodeKind {
   TERM = 'term',
   EXPRESSION = 'expression',
   OPERATOR = 'operator',
+  FUNCTION = 'function',
 }

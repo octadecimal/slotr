@@ -1,4 +1,5 @@
 export * from './api/nodes/IExpression';
+export * from './api/nodes/IFunction';
 export * from './api/nodes/INode';
 export * from './api/nodes/IOperator';
 export * from './api/nodes/IPrimitive';

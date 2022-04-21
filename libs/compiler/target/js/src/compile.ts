@@ -2,6 +2,7 @@ import {
   AST,
   CompileBuffer,
   IExpression,
+  IFunction,
   INode,
   IOperator,
   IPrimitive,
@@ -35,6 +36,9 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
     case NodeKind.TERM:
       writeTerm(node as ITerm, buffer);
       break;
+    case NodeKind.FUNCTION:
+      writeFuntion(node as IFunction, buffer);
+      break;
     case NodeKind.PRIMITIVE:
       writePrimitive(node as IPrimitive, buffer);
       break;
@@ -42,7 +46,7 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
       writeOperator(node as IOperator, buffer);
       break;
     default:
-      invariant(false, `Unhandled node kind:\n${JSON.stringify(node, null, 2)}`);
+      invariant(false, `Unhandled node kind: ${node.kind}\n${JSON.stringify(node, null, 2)}`);
   }
 };
 
@@ -73,6 +77,18 @@ const writeTerm = (node: ITerm, buffer: CompileBuffer) => {
     default:
       throw new Error(`Unhandled term.\n${JSON.stringify(node, null, 2)}`);
   }
+};
+
+const writeFuntion = (node: IFunction, buffer: CompileBuffer) => {
+  buffer.write(node.type);
+  buffer.write('(');
+
+  node.args.forEach(arg => {
+    writeNode(arg, buffer);
+    buffer.write(',');
+  });
+
+  buffer.write(')');
 };
 
 const writeOperator = (node: IOperator, buffer: CompileBuffer) => {
