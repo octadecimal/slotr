@@ -1,0 +1,34 @@
+{
+  "root": "libs/compiler/source/nearley",
+  "sourceRoot": "libs/compiler/source/nearley/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/compiler/source/nearley",
+        "tsConfig": "libs/compiler/source/nearley/tsconfig.lib.json",
+        "packageJson": "libs/compiler/source/nearley/package.json",
+        "main": "libs/compiler/source/nearley/src/index.ts",
+        "assets": ["libs/compiler/source/nearley/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/compiler/source/nearley/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/compiler/source/nearley"],
+      "options": {
+        "jestConfig": "libs/compiler/source/nearley/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

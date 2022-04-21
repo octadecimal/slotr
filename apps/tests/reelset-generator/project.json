@@ -1,0 +1,52 @@
+{
+  "root": "apps/tests/reelset-generator",
+  "sourceRoot": "apps/tests/reelset-generator/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/node:webpack",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/tests/reelset-generator",
+        "main": "apps/tests/reelset-generator/src/main.ts",
+        "tsConfig": "apps/tests/reelset-generator/tsconfig.app.json",
+        "assets": ["apps/tests/reelset-generator/src/assets"]
+      },
+      "configurations": {
+        "production": {
+          "optimization": true,
+          "extractLicenses": true,
+          "inspect": false,
+          "fileReplacements": [
+            {
+              "replace": "apps/tests/reelset-generator/src/environments/environment.ts",
+              "with": "apps/tests/reelset-generator/src/environments/environment.prod.ts"
+            }
+          ]
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nrwl/node:node",
+      "options": {
+        "buildTarget": "tests-reelset-generator:build"
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/tests/reelset-generator/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/apps/tests/reelset-generator"],
+      "options": {
+        "jestConfig": "apps/tests/reelset-generator/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,114 @@
+// Generated automatically by nearley, version 2.20.1
+// http://github.com/Hardmath123/nearley
+// Bypasses TS6133. Allow declared but unused functions.
+// @ts-ignore
+function id(d: any[]): any { return d[0]; }
+declare var word: any;
+declare var number: any;
+declare var ref: any;
+declare var and: any;
+declare var or: any;
+declare var space: any;
+declare var newline: any;
+
+const moo = require('moo');
+const lexer = moo.compile({
+ number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
+ string:  /"(?:\\["\\]|[^\n"\\])*"/,
+ assign: ':',
+ lp: '(',
+ rp: ')',
+ lte: '<=',
+ lt: '<',
+ gte: '>=',
+ gt: '>',
+ not: '!',
+ eql: '=',
+ and: '&&',
+ or: '||',
+ plus: '+',
+ minus: '-',
+ multiply: '*',
+ divide: '/',
+ ref: /\$\w+/,
+ word: /\w+/,
+ space: / +/,
+ newline: { match: /\s+/, lineBreaks: true },
+ tab: /[ \t]/,
+ comment: /\/\/.*/,
+})
+
+const node = (kind, type) => ({ kind: kind, type: type  })
+const expr = (left, right) => ({ kind: "EXPR", left, right })
+
+
+interface NearleyToken {
+  value: any;
+  [key: string]: any;
+};
+
+interface NearleyLexer {
+  reset: (chunk: string, info: any) => void;
+  next: () => NearleyToken | undefined;
+  save: () => any;
+  formatError: (token: never) => string;
+  has: (tokenType: string) => boolean;
+};
+
+interface NearleyRule {
+  name: string;
+  symbols: NearleySymbol[];
+  postprocess?: (d: any[], loc?: number, reject?: {}) => any;
+};
+
+type NearleySymbol = string | { literal: any } | { test: (token: any) => boolean };
+
+interface Grammar {
+  Lexer: NearleyLexer | undefined;
+  ParserRules: NearleyRule[];
+  ParserStart: string;
+};
+
+const grammar: Grammar = {
+  Lexer: lexer,
+  ParserRules: [
+    {"name": "main$ebnf$1", "symbols": []},
+    {"name": "main$ebnf$1", "symbols": ["main$ebnf$1", "NL"], "postprocess": (d) => d[0].concat([d[1]])},
+    {"name": "main", "symbols": ["test", "_", "main$ebnf$1"], "postprocess": v=>[v[0]]},
+    {"name": "main$ebnf$2", "symbols": []},
+    {"name": "main$ebnf$2", "symbols": ["main$ebnf$2", "NL"], "postprocess": (d) => d[0].concat([d[1]])},
+    {"name": "main", "symbols": ["program", "_", "main$ebnf$2"], "postprocess": id},
+    {"name": "test$ebnf$1", "symbols": []},
+    {"name": "test$ebnf$1", "symbols": ["test$ebnf$1", "NL"], "postprocess": (d) => d[0].concat([d[1]])},
+    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"EXPR"}, "test$ebnf$1", "EXPR"], "postprocess": v => v[4]},
+    {"name": "program", "symbols": ["FUNC"]},
+    {"name": "STORE", "symbols": [{"literal":"store"}, "_", {"literal":":"}, "_", "EXPR"]},
+    {"name": "EXPR", "symbols": ["EXPR", "_", {"literal":"+"}, "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], right: v[4] })},
+    {"name": "EXPR", "symbols": ["TERM"], "postprocess": v=> ({ kind: 'expression', type: 'term', value: v[0] })},
+    {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'term', type: 'expression', value: v[2] })},
+    {"name": "TERM", "symbols": [{"literal":"("}, "_", {"literal":")"}]},
+    {"name": "TERM", "symbols": ["PRIM"], "postprocess": v=> ({ kind: 'term', type: 'primitive', value: v[0] })},
+    {"name": "FUNC$ebnf$1", "symbols": []},
+    {"name": "FUNC$ebnf$1$subexpression$1", "symbols": ["EXPR", "_"]},
+    {"name": "FUNC$ebnf$1", "symbols": ["FUNC$ebnf$1", "FUNC$ebnf$1$subexpression$1"], "postprocess": (d) => d[0].concat([d[1]])},
+    {"name": "FUNC", "symbols": ["WORD", "_", {"literal":"("}, "_", "FUNC$ebnf$1", "_", {"literal":")"}]},
+    {"name": "PRIM", "symbols": ["NUM"], "postprocess": id},
+    {"name": "PRIM", "symbols": ["REF"], "postprocess": id},
+    {"name": "PRIM", "symbols": ["FUNC"], "postprocess": id},
+    {"name": "WORD", "symbols": [(lexer.has("word") ? {type: "word"} : word)], "postprocess": v => ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] })},
+    {"name": "NUM", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": v => ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] })},
+    {"name": "REF", "symbols": [(lexer.has("ref") ? {type: "ref"} : ref)], "postprocess": v => ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]})},
+    {"name": "AND", "symbols": [(lexer.has("and") ? {type: "and"} : and)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "AND", token: v[0] })},
+    {"name": "OR", "symbols": [(lexer.has("or") ? {type: "or"} : or)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "OR", token: v[0] })},
+    {"name": "_$ebnf$1", "symbols": [(lexer.has("space") ? {type: "space"} : space)], "postprocess": id},
+    {"name": "_$ebnf$1", "symbols": [], "postprocess": () => null},
+    {"name": "_", "symbols": ["_$ebnf$1"], "postprocess": v=> node('whitespace', 'optional')},
+    {"name": "__$ebnf$1", "symbols": [(lexer.has("space") ? {type: "space"} : space)]},
+    {"name": "__$ebnf$1", "symbols": ["__$ebnf$1", (lexer.has("space") ? {type: "space"} : space)], "postprocess": (d) => d[0].concat([d[1]])},
+    {"name": "__", "symbols": ["__$ebnf$1"], "postprocess": v=> node('whitespace', 'mandatory')},
+    {"name": "NL", "symbols": [(lexer.has("newline") ? {type: "newline"} : newline)], "postprocess": v=> node('whitespace', 'newline')}
+  ],
+  ParserStart: "main",
+};
+
+export default grammar;

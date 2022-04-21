@@ -1,17 +1,14 @@
 {
   "version": 2,
   "projects": {
-    "api": "libs/api",
-    "core": "libs/core",
-    "dsl": "libs/dsl",
-    "effects": "libs/effects",
-    "game-core": "libs/game/core",
-    "game-poker": "libs/game/poker",
-    "game-slots": "libs/game/slots",
-    "grammar": "apps/grammar",
-    "server-master": "apps/server/master",
-    "web-client": "apps/web/client",
-    "web-client-e2e": "apps/web/client-e2e",
-    "web-components": "libs/web/components"
+    "client-app": "apps/client/app",
+    "client-app-e2e": "apps/client/app-e2e",
+    "compiler-api": "libs/compiler/api",
+    "compiler-core": "libs/compiler/core",
+    "compiler-source-chevrotain": "libs/compiler/source/chevrotain",
+    "compiler-source-nearley": "libs/compiler/source/nearley",
+    "compiler-target-as": "libs/compiler/target/as",
+    "compiler-target-js": "libs/compiler/target/js",
+    "tests-reelset-generator": "apps/tests/reelset-generator"
   }
 }

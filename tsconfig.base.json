@@ -15,14 +15,12 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@slotr/api": ["libs/api/src/index.ts"],
-      "@slotr/core": ["libs/core/src/index.ts"],
-      "@slotr/dsl": ["libs/dsl/src/index.ts"],
-      "@slotr/effects": ["libs/effects/src/index.ts"],
-      "@slotr/game/core": ["libs/game/core/src/index.ts"],
-      "@slotr/game/poker": ["libs/game/poker/src/index.ts"],
-      "@slotr/game/slots": ["libs/game/slots/src/index.ts"],
-      "@slotr/web/components": ["libs/web/components/src/index.ts"]
+      "@slotr/compiler/api": ["libs/compiler/api/src/index.ts"],
+      "@slotr/compiler/core": ["libs/compiler/core/src/index.ts"],
+      "@slotr/compiler/source/chevrotain": ["libs/compiler/source/chevrotain/src/index.ts"],
+      "@slotr/compiler/source/nearley": ["libs/compiler/source/nearley/src/index.ts"],
+      "@slotr/compiler/target/as": ["libs/compiler/target/as/src/index.ts"],
+      "@slotr/compiler/target/js": ["libs/compiler/target/js/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -1,0 +1,34 @@
+{
+  "root": "libs/compiler/core",
+  "sourceRoot": "libs/compiler/core/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/compiler/core",
+        "tsConfig": "libs/compiler/core/tsconfig.lib.json",
+        "packageJson": "libs/compiler/core/package.json",
+        "main": "libs/compiler/core/src/index.ts",
+        "assets": ["libs/compiler/core/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/compiler/core/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/compiler/core"],
+      "options": {
+        "jestConfig": "libs/compiler/core/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

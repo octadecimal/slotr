@@ -1,0 +1,117 @@
+@preprocessor typescript
+@{%
+const moo = require('moo');
+const lexer = moo.compile({
+ number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
+ string:  /"(?:\\["\\]|[^\n"\\])*"/,
+ assign: ':',
+ lp: '(',
+ rp: ')',
+ lte: '<=',
+ lt: '<',
+ gte: '>=',
+ gt: '>',
+ not: '!',
+ eql: '=',
+ and: '&&',
+ or: '||',
+ plus: '+',
+ minus: '-',
+ multiply: '*',
+ divide: '/',
+ ref: /\$\w+/,
+ word: /\w+/,
+ space: / +/,
+ newline: { match: /\s+/, lineBreaks: true },
+ tab: /[ \t]/,
+ comment: /\/\/.*/,
+})
+
+const node = (kind, type) => ({ kind: kind, type: type  })
+const expr = (left, right) => ({ kind: "EXPR", left, right })
+
+%}
+@lexer lexer
+
+
+### Entry -----------------------------------------------------------------------------------------
+
+main 
+  -> test _ NL:*    {% v=>[v[0]] %}
+   | program _ NL:* {% id %}
+#main -> EXPR {% id %}
+
+
+### Testing ---------------------------------------------------------------------------------------
+
+test 
+   -> "__TEST__" _ "EXPR" NL:* EXPR {% v => v[4] %}
+
+
+### Program ---------------------------------------------------------------------------------------
+
+program -> FUNC
+
+STORE
+   -> "store" _ ":" _ EXPR
+
+
+### Expressions -----------------------------------------------------------------------------------
+
+# Expression
+# An expression is a collection of one or more terms that can be expressed and reduced to a single numeric value.
+EXPR
+   # An expression followed by an expression term joined by an operation.
+  -> EXPR _ "+" _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], right: v[4] }) %}
+  
+   # A single term.
+   | TERM {% v=> ({ kind: 'expression', type: 'term', value: v[0] }) %}
+
+
+# Expression term
+# A term is an individual component of a parent expression.
+TERM
+   # A nested expression surrounded in parenthesis.
+  -> "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', value: v[2] }) %}
+  
+   # An empty set of parenthesis.
+   | "(" _ ")"
+   
+   # Any primitive literal.
+   | PRIM {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
+
+# Function
+# Accepts zero or more expressions, each as an individual argument.
+FUNC
+ -> WORD _ "(" _ (EXPR _):* _ ")"
+
+
+### Syntax ----------------------------------------------------------------------------------------
+
+# Primitives
+PRIM
+   -> NUM		{% id %}
+    | REF		{% id %}
+	  | FUNC		{% id %}
+
+# Word literal
+WORD -> %word	{% v => ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}
+
+# Number literal
+NUM -> %number	{% v => ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] }) %}
+
+# Reference
+REF -> %ref     {% v => ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]}) %}
+
+# Logical AND
+AND -> %and		{% v => ({ ...node('primitive', 'logical'), value: "AND", token: v[0] }) %}
+
+# Logical OR
+OR -> %or		{% v => ({ ...node('primitive', 'logical'), value: "OR", token: v[0] }) %}
+
+
+### Whitespace --------------------------------------------------------------------------------------
+
+_  -> %space:?                {% v=> node('whitespace', 'optional') %}
+__ -> %space:+                {% v=> node('whitespace', 'mandatory') %}
+NL -> %newline                {% v=> node('whitespace', 'newline') %}

@@ -1,0 +1,34 @@
+{
+  "root": "libs/compiler/source/chevrotain",
+  "sourceRoot": "libs/compiler/source/chevrotain/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/compiler/source/chevrotain",
+        "tsConfig": "libs/compiler/source/chevrotain/tsconfig.lib.json",
+        "packageJson": "libs/compiler/source/chevrotain/package.json",
+        "main": "libs/compiler/source/chevrotain/src/index.ts",
+        "assets": ["libs/compiler/source/chevrotain/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/compiler/source/chevrotain/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/compiler/source/chevrotain"],
+      "options": {
+        "jestConfig": "libs/compiler/source/chevrotain/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}
