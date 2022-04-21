@@ -1,4 +1,5 @@
 export enum NodeKind {
-  EXPRESSION = 'expression',
+  PRIMITIVE = 'primitive',
   TERM = 'term',
+  EXPRESSION = 'expression',
 }

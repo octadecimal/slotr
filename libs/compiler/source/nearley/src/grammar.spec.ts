@@ -1,6 +1,6 @@
 import grammar from './grammar';
 import { Grammar, Parser } from 'nearley';
-import { INode, IExpression, NodeKind } from '@slotr/compiler/api';
+import { INode, IExpression, NodeKind, ExpressionType, TermType } from '@slotr/compiler/api';
 
 describe('nearley grammar', () => {
   let parser: Parser;
@@ -17,19 +17,33 @@ describe('nearley grammar', () => {
     expect(parser).toBeDefined();
   });
 
-  describe('terms', () => {
-    it('should parse basic term', () => {
+  describe('expression', () => {
+    it('should parse with a single term', () => {
       parser.feed(`__TEST__ EXPR
       5
       `);
 
+      // Generate AST
       const ast = parser.results[0];
       expect(ast).toBeDefined();
       expect(ast).toHaveLength(1);
 
-      const term: IExpression = ast[0];
-      console.log(term);
-      expect(term.kind).toBe(NodeKind.EXPRESSION);
+      // Get term
+      const expression: IExpression = ast[0];
+      console.log(JSON.stringify(expression, null, 2));
+      expect(expression.kind).toBe(NodeKind.EXPRESSION);
+      expect(expression.type).toBe(ExpressionType.TERM);
+
+      // Left
+      expect(expression.left).toBeDefined();
+      expect(expression.left.kind).toBe(NodeKind.TERM);
+      expect(expression.left.type).toBe(TermType.PRIMITIVE);
+      expect(expression.left.value.kind).toBe(NodeKind.PRIMITIVE);
+      expect(expression.left.value.value).toBe('5');
+      expect(expression.left.value.token).toBeDefined();
+
+      // Right
+      expect(expression.right).toBeUndefined();
     });
   });
 });

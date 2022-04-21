@@ -65,14 +65,14 @@ EXPR
   -> EXPR _ "+" _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], right: v[4] }) %}
   
    # A single term.
-   | TERM {% v=> ({ kind: 'expression', type: 'term', value: v[0] }) %}
+   | TERM {% v=> ({ kind: 'expression', type: 'term', left: v[0] }) %}
 
 
 # Expression term
 # A term is an individual component of a parent expression.
 TERM
    # A nested expression surrounded in parenthesis.
-  -> "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', value: v[2] }) %}
+  -> "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
   
    # An empty set of parenthesis.
    | "(" _ ")"
