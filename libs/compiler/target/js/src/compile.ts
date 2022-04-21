@@ -1,4 +1,14 @@
-import { AST, CompileBuffer, IExpression, INode, IPrimitive, ITerm, NodeKind } from '@slotr/compiler/core';
+import {
+  AST,
+  CompileBuffer,
+  IExpression,
+  INode,
+  IOperator,
+  IPrimitive,
+  ITerm,
+  NodeKind,
+  OperatorType,
+} from '@slotr/compiler/core';
 import invariant from 'ts-invariant';
 
 export const compile = (ast: AST): CompileBuffer => {
@@ -24,30 +34,54 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
     case NodeKind.EXPRESSION:
       writeExpression(node as IExpression, buffer);
       break;
-
     case NodeKind.TERM:
       writeTerm(node as ITerm, buffer);
       break;
-
     case NodeKind.PRIMITIVE:
       writePrimitive(node as IPrimitive, buffer);
       break;
-
+    case NodeKind.OPERATOR:
+      writeOperator(node as IOperator, buffer);
+      break;
     default:
-      invariant(false, `Unhandled node kind: ${node.kind}`);
+      invariant(false, `Unhandled node kind:\n${JSON.stringify(node, null, 2)}`);
   }
 };
 
 const writeExpression = (node: IExpression, buffer: CompileBuffer) => {
+  buffer.write('(');
+
   writeNode(node.left, buffer);
 
-  if (node.right) {
+  if (node.op && node.right) {
+    writeNode(node.op, buffer);
     writeNode(node.right, buffer);
   }
+
+  buffer.write(')');
 };
 
 const writeTerm = (node: ITerm, buffer: CompileBuffer) => {
   writeNode(node.value, buffer);
+};
+
+const writeOperator = (node: IOperator, buffer: CompileBuffer) => {
+  switch (node.type) {
+    case OperatorType.ADD:
+      buffer.write('+');
+      break;
+    case OperatorType.SUBTRACT:
+      buffer.write('-');
+      break;
+    case OperatorType.MULTIPLY:
+      buffer.write('*');
+      break;
+    case OperatorType.DIVIDE:
+      buffer.write('/');
+      break;
+    default:
+      throw new Error(`Unhandled operator "${node?.type}":\n${JSON.stringify(node, null, 2)}`);
+  }
 };
 
 const writePrimitive = (node: IPrimitive, buffer: CompileBuffer) => {

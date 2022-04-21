@@ -8,6 +8,7 @@ declare var number: any;
 declare var ref: any;
 declare var and: any;
 declare var or: any;
+declare var plus: any;
 declare var space: any;
 declare var newline: any;
 
@@ -83,7 +84,7 @@ const grammar: Grammar = {
     {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"EXPR"}, "test$ebnf$1", "EXPR"], "postprocess": v => v[4]},
     {"name": "program", "symbols": ["FUNC"]},
     {"name": "STORE", "symbols": [{"literal":"store"}, "_", {"literal":":"}, "_", "EXPR"]},
-    {"name": "EXPR", "symbols": ["EXPR", "_", {"literal":"+"}, "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], right: v[4] })},
+    {"name": "EXPR", "symbols": ["EXPR", "_", "OP", "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] })},
     {"name": "EXPR", "symbols": ["TERM"], "postprocess": v=> ({ kind: 'expression', type: 'term', left: v[0] })},
     {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'term', type: 'expression', left: v[2] })},
     {"name": "TERM", "symbols": [{"literal":"("}, "_", {"literal":")"}]},
@@ -98,8 +99,9 @@ const grammar: Grammar = {
     {"name": "WORD", "symbols": [(lexer.has("word") ? {type: "word"} : word)], "postprocess": v => ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] })},
     {"name": "NUM", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": v => ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] })},
     {"name": "REF", "symbols": [(lexer.has("ref") ? {type: "ref"} : ref)], "postprocess": v => ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]})},
-    {"name": "AND", "symbols": [(lexer.has("and") ? {type: "and"} : and)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "AND", token: v[0] })},
-    {"name": "OR", "symbols": [(lexer.has("or") ? {type: "or"} : or)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "OR", token: v[0] })},
+    {"name": "AND", "symbols": [(lexer.has("and") ? {type: "and"} : and)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "and", token: v[0] })},
+    {"name": "OR", "symbols": [(lexer.has("or") ? {type: "or"} : or)], "postprocess": v => ({ ...node('primitive', 'logical'), value: "or", token: v[0] })},
+    {"name": "OP", "symbols": [(lexer.has("plus") ? {type: "plus"} : plus)], "postprocess": v=> ({ ...node('operator', 'add'), value: "+", token: v[0] })},
     {"name": "_$ebnf$1", "symbols": [(lexer.has("space") ? {type: "space"} : space)], "postprocess": id},
     {"name": "_$ebnf$1", "symbols": [], "postprocess": () => null},
     {"name": "_", "symbols": ["_$ebnf$1"], "postprocess": v=> node('whitespace', 'optional')},

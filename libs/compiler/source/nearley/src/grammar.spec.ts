@@ -29,7 +29,7 @@ describe('nearley grammar', () => {
       expect(ast).toHaveLength(1);
 
       // Get term
-      const expression: IExpression = ast[0];
+      const expression = ast[0] as IExpression;
       console.log(JSON.stringify(expression, null, 2));
       expect(expression.kind).toBe(NodeKind.EXPRESSION);
       expect(expression.type).toBe(ExpressionType.TERM);

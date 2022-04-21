@@ -62,7 +62,7 @@ STORE
 # An expression is a collection of one or more terms that can be expressed and reduced to a single numeric value.
 EXPR
    # An expression followed by an expression term joined by an operation.
-  -> EXPR _ "+" _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], right: v[4] }) %}
+  -> EXPR _ OP _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] }) %}
   
    # A single term.
    | TERM {% v=> ({ kind: 'expression', type: 'term', left: v[0] }) %}
@@ -104,10 +104,14 @@ NUM -> %number	{% v => ({ ...node('primitive', 'number'), value: v[0].value, tok
 REF -> %ref     {% v => ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]}) %}
 
 # Logical AND
-AND -> %and		{% v => ({ ...node('primitive', 'logical'), value: "AND", token: v[0] }) %}
+AND -> %and		{% v => ({ ...node('primitive', 'logical'), value: "and", token: v[0] }) %}
 
 # Logical OR
-OR -> %or		{% v => ({ ...node('primitive', 'logical'), value: "OR", token: v[0] }) %}
+OR -> %or		{% v => ({ ...node('primitive', 'logical'), value: "or", token: v[0] }) %}
+
+# Operators
+OP
+   -> %plus		{% v=> ({ ...node('operator', 'add'), value: "+", token: v[0] }) %}
 
 
 ### Whitespace --------------------------------------------------------------------------------------

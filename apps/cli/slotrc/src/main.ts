@@ -23,6 +23,7 @@ const args = yargs(process.argv.slice(2)).options({
 export const run = async () => {
   const a = await args;
 
+  console.log('---- source ----');
   const source = readFileSync(a.input);
   console.log(source.toString());
 
@@ -30,6 +31,7 @@ export const run = async () => {
   parser.feed(source.toString() + '\n');
   const ast: AST = parser.results[0];
 
+  console.log('---- ast ----');
   console.log(ast);
 
   const output = compile(ast);
