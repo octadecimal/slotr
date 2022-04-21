@@ -21,6 +21,7 @@
     "react-dom": "18.0.0",
     "regenerator-runtime": "0.13.7",
     "tabler-icons-react": "^1.45.0",
+    "ts-invariant": "^0.9.4",
     "tslib": "^2.0.0"
   },
   "devDependencies": {

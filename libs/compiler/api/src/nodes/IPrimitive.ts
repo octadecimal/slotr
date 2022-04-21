@@ -3,6 +3,7 @@ import { INode } from './INode';
 
 export interface IPrimitive extends INode {
   type: PrimitiveType;
+  value: string;
   token: {
     type: string;
     value: string;

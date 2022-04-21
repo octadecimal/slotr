@@ -1,6 +1,6 @@
 import grammar from './grammar';
 import { Grammar, Parser } from 'nearley';
-import { INode, IExpression, NodeKind, ExpressionType, TermType } from '@slotr/compiler/api';
+import { INode, IExpression, NodeKind, ExpressionType, TermType, AST } from '@slotr/compiler/api';
 
 describe('nearley grammar', () => {
   let parser: Parser;
@@ -24,7 +24,7 @@ describe('nearley grammar', () => {
       `);
 
       // Generate AST
-      const ast = parser.results[0];
+      const ast: AST = parser.results[0];
       expect(ast).toBeDefined();
       expect(ast).toHaveLength(1);
 
