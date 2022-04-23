@@ -1,4 +1,5 @@
 
+@preprocessor typescript
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
@@ -64,8 +65,8 @@ EXPR
 
 
 TERM
-  ->  "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[4] }) %}
-   #| "(" _ ")" {% v => "empty parens to WIP" %}
+  ->  "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
+   | "(" _ ")" {% v => "empty parens to WIP" %}
    | OP _ TERM
    | PRIM {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
 
