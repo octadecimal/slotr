@@ -38,114 +38,107 @@ const expr = (left, right) => ({ kind: "EXPR", left, right })
 
 ### Entry -----------------------------------------------------------------------------------------
 
-#main -> ASSIGNMENTS {% id %}
-
 main 
-  -> program _ NL:* {% id %}
-   | test _ NL:*    {% id %}
-
-
-### Testing ---------------------------------------------------------------------------------------
+ -> PROGRAM  _ NL:*                          {% id %}
+  | test     _ NL:*                          {% id %}
 
 test 
-   -> "__TEST__" _ "EXPR" _ NL:? EXPR {% v => [v[5]] %}
-    | "__TEST__" _ "ACTION" _ NL:? ACTION {% v => [v[5]] %}
-    | "__TEST__" _ "STORE" _ NL:? STORE {% v => [v[5]] %}
-    | "__TEST__" _ "MUTATION" _ NL:? MUTATION {% v => [v[5]] %}
+ -> "__TEST__" _ "EXPR"     _ NL:? EXPR      {% v=> [v[5]] %}
+  | "__TEST__" _ "ACTION"   _ NL:? ACTION    {% v=> [v[5]] %}
+  | "__TEST__" _ "STORE"    _ NL:? STORE     {% v=> [v[5]] %}
+  | "__TEST__" _ "MUTATION" _ NL:? MUTATION  {% v=> [v[5]] %}
 
 
 ### Program ---------------------------------------------------------------------------------------
 
-program 
-  -> NL:? STORE:? NL:? LIFECYCLE:? {% v=> ({ kind: 'program', store: v[1], lifecycle: v[3] }) %}
+PROGRAM 
+ -> NL:? STORE:? NL:? LIFECYCLE:?            {% v=> ({ kind: 'program', store: v[1], lifecycle: v[3] }) %}
 
 STORE
-  -> "store" _ %assign _ NL ASSIGNMENTS {% v=> ({ kind: 'top', type: 'store', assignments: v[5].children }) %}
+ -> "store" _ %assign _ NL ASSIGNMENTS       {% v=> ({ kind: 'top', type: 'store', assignments: v[5] }) %}
 
 LIFECYCLE
-  -> "lifecycle" _ %assign _ NL ACTIONS {% v=> ({ kind: 'top', type: 'lifecycle', actions: v[5].children }) %}
+ -> "lifecycle" _ %assign _ NL ACTIONS       {% v=> ({ kind: 'top', type: 'lifecycle', actions: v[5] }) %}
 
 ACTIONS
-  -> ACTION {% v=> ({ kind: 'actions', type: 'solo', children: [v[0]] }) %}
-   | ACTIONS NL ACTION {% v=> ({ kind: 'actions', type: 'multiple', children: [...v[0].children, v[2]] }) %}
+ -> ACTION                                   {% v=>  [v[0]] %}
+  | ACTIONS NL ACTION                        {% v=>  [...v[0], v[2]] %}
 
 ACTION
-  -> WORD %assign _ NL ACTION_STATEMENTS {% v=> ({ kind: 'action', type: v[0], statements: v[4].children }) %}
+ -> WORD %assign _ NL ACTION_STATEMENTS      {% v=> ({ kind: 'action', type: v[0], statements: v[4] }) %}
 
 ACTION_STATEMENTS
-  -> ACTION_STATEMENT {% v=> ({ kind: 'statements', children: [v[0]] }) %}
-   | ACTION_STATEMENTS NL ACTION_STATEMENT {% v=> ({ kind: 'statements', children: [...v[0].children, v[2]] }) %}
+ -> ACTION_STATEMENT                         {% v=> [v[0]] %}
+  | ACTION_STATEMENTS NL ACTION_STATEMENT    {% v=> [...v[0], v[2]] %}
 
 ACTION_STATEMENT
-  -> "if"  _ %assign _ NL ASSIGNMENTS {% v=> ({ kind: 'statement', type: 'if', assignments: v[5].children }) %}
-   | "do"  _ %assign _ %word {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
-   | "set" _ %assign _ NL MUTATIONS {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[4] }) %}
+ -> "if"  _ %assign _ NL ASSIGNMENTS         {% v=> ({ kind: 'statement', type: 'if', assignments: v[5] }) %}
+  | "do"  _ %assign _ %word                  {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
+  | "set" _ %assign _ NL MUTATIONS           {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[4] }) %}
 
 ASSIGNMENTS
-  -> ASSIGNMENT {% v => ({ kind: 'assignments', children: [v[0]] }) %}
-   | ASSIGNMENTS NL ASSIGNMENT {% v=> ({ kind: 'assignments', children: [...v[0].children, v[2]] })%}
+ -> ASSIGNMENT                               {% v=> [v[0]] %}
+  | ASSIGNMENTS NL ASSIGNMENT                {% v=> [...v[0], v[2]] %}
 
 ASSIGNMENT
-  -> WORD _ %assign _ EXPR {% v=> ({ kind: 'assignment', type: v[0], value: v[4] }) %}
+ -> WORD _ %assign _ EXPR                    {% v=> ({ kind: 'assignment', type: v[0], value: v[4] }) %}
   
 MUTATIONS
-  -> MUTATION
-   | MUTATIONS NL MUTATION
+ -> MUTATION
+  | MUTATIONS NL MUTATION
 
 MUTATION
-  -> WORD _ %assign _ MUT:? _ EXPR
+ -> WORD _ %assign _ MUT:? _ EXPR
 
 
 ### Expressions -----------------------------------------------------------------------------------
 
 EXPR
-  -> EXPR _ OP _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] }) %}
-   | TERM {% v=> ({ kind: 'expression', type: 'term', left: v[0] }) %}
-   | OP _ TERM
-
+ -> EXPR _ OP _ TERM                         {% v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] }) %}
+  | TERM                                     {% v=> ({ kind: 'expression', type: 'term', left: v[0] }) %}
+  | OP _ TERM
 
 TERM
-  -> "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
-   | "(" _ ")" {% v => "empty parens to WIP" %}
-   | PRIM {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
+ -> "(" _ EXPR _ ")"                         {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
+  | PRIM                                     {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
 
 FUNC
-  -> WORD _ "(" _ FUNC_ARGS _ ")" {% v => ({ kind: "function", type: v[0].value, arguments: v[4].arguments }) %}
+ -> WORD _ "(" _ FUNC_ARGS _ ")"             {% v=> ({ kind: "function", type: v[0].value, arguments: v[4].arguments }) %}
 
 FUNC_ARGS
- -> EXPR {% v => ({ kind: 'arguments', type: 'single', arguments: [v[0]] }) %}
-  | EXPR _ "," _ FUNC_ARGS {% v => ({ kind: 'arguments', type: 'multiple', arguments: [v[0], ...v[4].arguments ] }) %}
+ -> EXPR                                     {% v=> ({ kind: 'arguments', type: 'single', arguments: [v[0]] }) %}
+  | EXPR _ "," _ FUNC_ARGS                   {% v=> ({ kind: 'arguments', type: 'multiple', arguments: [v[0], ...v[4].arguments] }) %}
 
-PRIM
-   -> NUM		{% id %}
-    | REF		{% id %}
-	| FUNC 		{% id %}
  
-
 ### Syntax ----------------------------------------------------------------------------------------
 
-WORD -> %word	{% v => ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}
+PRIM
+ -> NUM                                      {% id %}
+  | REF                                      {% id %}
+  | FUNC                                     {% id %}
 
-NUM -> %number	{% v => ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] }) %}
+WORD -> %word                                {% v=> ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}
 
-REF -> %ref     {% v => ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]}) %}
+NUM -> %number                               {% v=> ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] }) %}
 
-AND -> %and		{% v => ({ ...node('primitive', 'logical'), value: "and", token: v[0] }) %}
+REF -> %ref                                  {% v=> ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]}) %}
 
-OR -> %or		{% v => ({ ...node('primitive', 'logical'), value: "or", token: v[0] }) %}
+AND -> %and                                  {% v=> ({ ...node('primitive', 'logical'), value: "and", token: v[0] }) %}
+
+OR -> %or                                    {% v=> ({ ...node('primitive', 'logical'), value: "or", token: v[0] }) %}
 
 MUT
-   -> %inc		{% v => ({ ...node('mutation', 'add'), token: v[0] }) %}
+  -> %inc                                    {% v=> ({ ...node('mutation', 'add'), token: v[0] }) %}
 
 OP
-   -> %plus		{% v=> ({ ...node('operator', 'add'), value: "+", token: v[0] }) %}
-    | %minus	{% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
-    | %multiply	{% v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] }) %}
-    | %divide	{% v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] }) %}
+  -> %plus                                   {% v=> ({ ...node('operator', 'add'), value: "+", token: v[0] }) %}
+   | %minus                                  {% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
+   | %multiply                               {% v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] }) %}
+   | %divide                                 {% v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] }) %}
 
 
 ### Whitespace --------------------------------------------------------------------------------------
 
-_  -> %space:?                {% v=> node('whitespace', 'optional') %}
-__ -> %space:+                {% v=> node('whitespace', 'mandatory') %}
-NL -> %newline                {% v=> node('whitespace', 'newline') %}
+_ -> %space:?                                {% v=> node('whitespace', 'optional') %}
+__ -> %space:+                               {% v=> node('whitespace', 'mandatory') %}
+NL -> %newline                               {% v=> node('whitespace', 'newline') %}
