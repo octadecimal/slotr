@@ -1,9 +1,8 @@
-@preprocessor typescript
 
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
- number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
+ number: /[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  assign: ':',
  lp: '(',
@@ -20,6 +19,7 @@ const lexer = moo.compile({
  minus: '-',
  multiply: '*',
  divide: '/',
+ comma: ',',
  ref: /\$\w+/,
  word: /\w+/,
  space: / +/,
@@ -53,49 +53,36 @@ test
 
 ### Program ---------------------------------------------------------------------------------------
 
-program -> FUNC
-
-STORE
-   -> "store" _ ":" _ EXPR
+program -> EXPR
 
 
 ### Expressions -----------------------------------------------------------------------------------
 
-# Expression
-# An expression is a collection of one or more terms that can be expressed and reduced to a single numeric value.
 EXPR
-   # An expression followed by an expression term joined by an operation.
-  -> EXPR _ OP:? _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] }) %}
-  
-   # A single term.
+  -> EXPR _ OP _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] }) %}
    | TERM {% v=> ({ kind: 'expression', type: 'term', left: v[0] }) %}
 
 
-# Expression term
-# A term is an individual component of a parent expression.
 TERM
-   # A nested expression surrounded in parenthesis.
-  -> "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
-  
-   # An empty set of parenthesis.
-   | "(" _ ")" {% v => "empty parens to WIP" %}
-   
-   # Any primitive literal.
+  ->  "(" _ EXPR _ ")" {% v=> ({ kind: 'termT', type: 'expression', left: v[4] }) %}
+   #| "(" _ ")" {% v => "empty parens to WIP" %}
+   | OP _ TERM
    | PRIM {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
 
-# Function
-# Accepts zero or more expressions, each as an individual argument.
 FUNC
- -> WORD _ "(" _ (TERM _):* _ ")" {% v => ({ kind: "function", type: v[0].value, args: v[4].map(a => a[0]) }) %}
- 
+  -> WORD _ "(" _ FUNC_ARGS _ ")" {% v => ({ kind: "function", type: v[0].value, args: v[4] }) %}
 
-### Syntax ----------------------------------------------------------------------------------------
+FUNC_ARGS
+ -> EXPR {% v => ({ kind: 'arguments', type: 'single', args: [v[0]] }) %}
+  | EXPR _ FUNC_ARGS {% v => ({ kind: 'arguments', type: 'multiple', left: v[0], right: v[2], args: [v[0], ...v[2].args ] }) %}
 
-# Primitives
 PRIM
    -> NUM		{% id %}
     | REF		{% id %}
-	  | FUNC		{% id %}
+	| FUNC 		{% id %}
+ 
+
+### Syntax ----------------------------------------------------------------------------------------
 
 # Word literal
 WORD -> %word	{% v => ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}

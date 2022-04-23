@@ -3,6 +3,7 @@
 // Bypasses TS6133. Allow declared but unused functions.
 // @ts-ignore
 function id(d: any[]): any { return d[0]; }
+declare var comma: any;
 declare var word: any;
 declare var number: any;
 declare var ref: any;
@@ -17,7 +18,7 @@ declare var newline: any;
 
 const moo = require('moo');
 const lexer = moo.compile({
- number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
+ number: /[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  assign: ':',
  lp: '(',
@@ -34,6 +35,7 @@ const lexer = moo.compile({
  minus: '-',
  multiply: '*',
  divide: '/',
+ comma: ',',
  ref: /\$\w+/,
  word: /\w+/,
  space: / +/,
@@ -88,19 +90,16 @@ const grammar: Grammar = {
     {"name": "test$ebnf$2", "symbols": ["NL"], "postprocess": id},
     {"name": "test$ebnf$2", "symbols": [], "postprocess": () => null},
     {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"FUNC"}, "_", "test$ebnf$2", "FUNC"], "postprocess": v => v[5]},
-    {"name": "program", "symbols": ["FUNC"]},
-    {"name": "STORE", "symbols": [{"literal":"store"}, "_", {"literal":":"}, "_", "EXPR"]},
-    {"name": "EXPR$ebnf$1", "symbols": ["OP"], "postprocess": id},
-    {"name": "EXPR$ebnf$1", "symbols": [], "postprocess": () => null},
-    {"name": "EXPR", "symbols": ["EXPR", "_", "EXPR$ebnf$1", "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] })},
+    {"name": "program", "symbols": ["EXPR"]},
+    {"name": "EXPR", "symbols": ["EXPR", "_", "OP", "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] })},
     {"name": "EXPR", "symbols": ["TERM"], "postprocess": v=> ({ kind: 'expression', type: 'term', left: v[0] })},
-    {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'term', type: 'expression', left: v[2] })},
-    {"name": "TERM", "symbols": [{"literal":"("}, "_", {"literal":")"}], "postprocess": v => "empty parens to WIP"},
+    {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'termT', type: 'expression', left: v[4] })},
+    {"name": "TERM", "symbols": ["OP", "_", "TERM"]},
     {"name": "TERM", "symbols": ["PRIM"], "postprocess": v=> ({ kind: 'term', type: 'primitive', value: v[0] })},
-    {"name": "FUNC$ebnf$1", "symbols": []},
-    {"name": "FUNC$ebnf$1$subexpression$1", "symbols": ["TERM", "_"]},
-    {"name": "FUNC$ebnf$1", "symbols": ["FUNC$ebnf$1", "FUNC$ebnf$1$subexpression$1"], "postprocess": (d) => d[0].concat([d[1]])},
-    {"name": "FUNC", "symbols": ["WORD", "_", {"literal":"("}, "_", "FUNC$ebnf$1", "_", {"literal":")"}], "postprocess": v => ({ kind: "function", type: v[0].value, args: v[4].map(a => a[0]) })},
+    {"name": "FUNC", "symbols": ["WORD", "_", {"literal":"("}, "_", "FUNC_ARGS", "_", {"literal":")"}]},
+    {"name": "FUNC_ARGS", "symbols": ["EXPR"]},
+    {"name": "FUNC_ARGS", "symbols": ["EXPR", "_", (lexer.has("comma") ? {type: "comma"} : comma), "_", "FUNC_ARGS"]},
+    {"name": "FUNC_ARGS", "symbols": ["EXPR", "_", "FUNC_ARGS"]},
     {"name": "PRIM", "symbols": ["NUM"], "postprocess": id},
     {"name": "PRIM", "symbols": ["REF"], "postprocess": id},
     {"name": "PRIM", "symbols": ["FUNC"], "postprocess": id},
