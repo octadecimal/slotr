@@ -1,4 +1,4 @@
-@preprocessor typescript
+
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
@@ -6,6 +6,7 @@ const lexer = moo.compile({
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  lp: '(',
  rp: ')',
+ inc: "+=",
  lte: '<=',
  lt: '<',
  gte: '>=',
@@ -49,6 +50,8 @@ main
 test 
    -> "__TEST__" _ "EXPR" _ NL:? EXPR {% v => [v[5]] %}
     | "__TEST__" _ "ACTION" _ NL:? ACTION {% v => [v[5]] %}
+    | "__TEST__" _ "STORE" _ NL:? STORE {% v => [v[5]] %}
+    | "__TEST__" _ "MUTATION" _ NL:? MUTATION {% v => [v[5]] %}
 
 
 ### Program ---------------------------------------------------------------------------------------
@@ -74,8 +77,9 @@ ACTION_STATEMENTS
    | ACTION_STATEMENTS NL ACTION_STATEMENT {% v=> ({ kind: 'statements', children: [...v[0].children, v[2]] }) %}
 
 ACTION_STATEMENT
-  -> "if" _ %assign _ NL ASSIGNMENTS {% v=> ({ kind: 'statement', type: 'if', assignments: v[5].children }) %}
-   | "do" _ %assign _ %word {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
+  -> "if"  _ %assign _ NL ASSIGNMENTS {% v=> ({ kind: 'statement', type: 'if', assignments: v[5].children }) %}
+   | "do"  _ %assign _ %word {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
+   | "set" _ %assign _ NL MUTATIONS {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[4] }) %}
 
 ASSIGNMENTS
   -> ASSIGNMENT {% v => ({ kind: 'assignments', children: [v[0]] }) %}
@@ -83,6 +87,13 @@ ASSIGNMENTS
 
 ASSIGNMENT
   -> WORD _ %assign _ EXPR {% v=> ({ kind: 'assignment', type: v[0], value: v[4] }) %}
+  
+MUTATIONS
+  -> MUTATION
+   | MUTATIONS NL MUTATION
+
+MUTATION
+  -> WORD _ %assign _ MUT:? _ EXPR
 
 
 ### Expressions -----------------------------------------------------------------------------------
@@ -123,11 +134,14 @@ AND -> %and		{% v => ({ ...node('primitive', 'logical'), value: "and", token: v[
 
 OR -> %or		{% v => ({ ...node('primitive', 'logical'), value: "or", token: v[0] }) %}
 
+MUT
+   -> %inc		{% v => ({ ...node('mutation', 'add'), token: v[0] }) %}
+
 OP
    -> %plus		{% v=> ({ ...node('operator', 'add'), value: "+", token: v[0] }) %}
-    | %minus		{% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
-    | %multiply		{% v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] }) %}
-    | %divide		{% v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] }) %}
+    | %minus	{% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
+    | %multiply	{% v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] }) %}
+    | %divide	{% v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] }) %}
 
 
 ### Whitespace --------------------------------------------------------------------------------------
