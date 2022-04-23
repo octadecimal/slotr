@@ -3,6 +3,7 @@
 // Bypasses TS6133. Allow declared but unused functions.
 // @ts-ignore
 function id(d: any[]): any { return d[0]; }
+declare var assign: any;
 declare var word: any;
 declare var number: any;
 declare var ref: any;
@@ -17,9 +18,8 @@ declare var newline: any;
 
 const moo = require('moo');
 const lexer = moo.compile({
- number: /[0-9]+(?:\.[0-9]+)?/,
+ number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
- assign: ':',
  lp: '(',
  rp: ')',
  lte: '<=',
@@ -35,6 +35,7 @@ const lexer = moo.compile({
  multiply: '*',
  divide: '/',
  comma: ',',
+ assign: ":",
  ref: /\$\w+/,
  word: /\w+/,
  space: / +/,
@@ -86,12 +87,35 @@ const grammar: Grammar = {
     {"name": "test$ebnf$1", "symbols": ["NL"], "postprocess": id},
     {"name": "test$ebnf$1", "symbols": [], "postprocess": () => null},
     {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"EXPR"}, "_", "test$ebnf$1", "EXPR"], "postprocess": v => [v[5]]},
-    {"name": "program", "symbols": ["EXPR"]},
+    {"name": "test$ebnf$2", "symbols": ["NL"], "postprocess": id},
+    {"name": "test$ebnf$2", "symbols": [], "postprocess": () => null},
+    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"ACTION"}, "_", "test$ebnf$2", "ACTION"], "postprocess": v => [v[5]]},
+    {"name": "program$ebnf$1", "symbols": ["NL"], "postprocess": id},
+    {"name": "program$ebnf$1", "symbols": [], "postprocess": () => null},
+    {"name": "program$ebnf$2", "symbols": ["STORE"], "postprocess": id},
+    {"name": "program$ebnf$2", "symbols": [], "postprocess": () => null},
+    {"name": "program$ebnf$3", "symbols": ["NL"], "postprocess": id},
+    {"name": "program$ebnf$3", "symbols": [], "postprocess": () => null},
+    {"name": "program$ebnf$4", "symbols": ["LIFECYCLE"], "postprocess": id},
+    {"name": "program$ebnf$4", "symbols": [], "postprocess": () => null},
+    {"name": "program", "symbols": ["program$ebnf$1", "program$ebnf$2", "program$ebnf$3", "program$ebnf$4"], "postprocess": v=> ({ kind: 'program', store: v[1], lifecycle: v[3] })},
+    {"name": "STORE", "symbols": [{"literal":"store"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "ASSIGNMENTS"], "postprocess": v=> ({ kind: 'top', type: 'store', assignments: v[5].children })},
+    {"name": "LIFECYCLE", "symbols": [{"literal":"lifecycle"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "ACTIONS"], "postprocess": v=> ({ kind: 'top', type: 'lifecycle', actions: v[5].children })},
+    {"name": "ACTIONS", "symbols": ["ACTION"], "postprocess": v=> ({ kind: 'actions', type: 'solo', children: [v[0]] })},
+    {"name": "ACTIONS", "symbols": ["ACTIONS", "NL", "ACTION"], "postprocess": v=> ({ kind: 'actions', type: 'multiple', children: [...v[0].children, v[2]] })},
+    {"name": "ACTION", "symbols": ["WORD", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "ACTION_STATEMENTS"], "postprocess": v=> ({ kind: 'action', type: v[0], statements: v[4].children })},
+    {"name": "ACTION_STATEMENTS", "symbols": ["ACTION_STATEMENT"], "postprocess": v=> ({ kind: 'statements', children: [v[0]] })},
+    {"name": "ACTION_STATEMENTS", "symbols": ["ACTION_STATEMENTS", "NL", "ACTION_STATEMENT"], "postprocess": v=> ({ kind: 'statements', children: [...v[0].children, v[2]] })},
+    {"name": "ACTION_STATEMENT", "symbols": [{"literal":"if"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "ASSIGNMENTS"], "postprocess": v=> ({ kind: 'statement', type: 'if', assignments: v[5].children })},
+    {"name": "ACTION_STATEMENT", "symbols": [{"literal":"do"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", (lexer.has("word") ? {type: "word"} : word)], "postprocess": v=> ({ kind: 'statement', type: 'do', value: v[4] })},
+    {"name": "ASSIGNMENTS", "symbols": ["ASSIGNMENT"], "postprocess": v => ({ kind: 'assignments', children: [v[0]] })},
+    {"name": "ASSIGNMENTS", "symbols": ["ASSIGNMENTS", "NL", "ASSIGNMENT"], "postprocess": v=> ({ kind: 'assignments', children: [...v[0].children, v[2]] })},
+    {"name": "ASSIGNMENT", "symbols": ["WORD", "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "EXPR"], "postprocess": v=> ({ kind: 'assignment', type: v[0], value: v[4] })},
     {"name": "EXPR", "symbols": ["EXPR", "_", "OP", "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] })},
     {"name": "EXPR", "symbols": ["TERM"], "postprocess": v=> ({ kind: 'expression', type: 'term', left: v[0] })},
+    {"name": "EXPR", "symbols": ["OP", "_", "TERM"]},
     {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'term', type: 'expression', left: v[2] })},
     {"name": "TERM", "symbols": [{"literal":"("}, "_", {"literal":")"}], "postprocess": v => "empty parens to WIP"},
-    {"name": "TERM", "symbols": ["OP", "_", "TERM"]},
     {"name": "TERM", "symbols": ["PRIM"], "postprocess": v=> ({ kind: 'term', type: 'primitive', value: v[0] })},
     {"name": "FUNC", "symbols": ["WORD", "_", {"literal":"("}, "_", "FUNC_ARGS", "_", {"literal":")"}], "postprocess": v => ({ kind: "function", type: v[0].value, arguments: v[4].arguments })},
     {"name": "FUNC_ARGS", "symbols": ["EXPR"], "postprocess": v => ({ kind: 'arguments', type: 'single', arguments: [v[0]] })},

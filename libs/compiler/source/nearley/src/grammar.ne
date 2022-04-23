@@ -1,10 +1,9 @@
-
+@preprocessor typescript
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
  number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
- assign: ':',
  lp: '(',
  rp: ')',
  lte: '<=',
