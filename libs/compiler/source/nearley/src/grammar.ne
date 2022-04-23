@@ -1,9 +1,8 @@
 
-@preprocessor typescript
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
- number: /[0-9]+(?:\.[0-9]+)?/,
+ number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  assign: ':',
  lp: '(',
@@ -21,6 +20,7 @@ const lexer = moo.compile({
  multiply: '*',
  divide: '/',
  comma: ',',
+ assign: ":",
  ref: /\$\w+/,
  word: /\w+/,
  space: / +/,
@@ -38,23 +38,52 @@ const expr = (left, right) => ({ kind: "EXPR", left, right })
 
 ### Entry -----------------------------------------------------------------------------------------
 
+#main -> ASSIGNMENTS {% id %}
+
 main 
   -> program _ NL:* {% id %}
    | test _ NL:*    {% id %}
-
-#main -> FUNC {% id %}
 
 
 ### Testing ---------------------------------------------------------------------------------------
 
 test 
-   -> "__TEST__" _ "EXPR" _ NL:? EXPR {% v => v[5] %}
-    | "__TEST__" _ "FUNC" _ NL:? FUNC {% v => v[5] %}
+   -> "__TEST__" _ "EXPR" _ NL:? EXPR {% v => [v[5]] %}
+    | "__TEST__" _ "ACTION" _ NL:? ACTION {% v => [v[5]] %}
 
 
 ### Program ---------------------------------------------------------------------------------------
 
-program -> EXPR
+program 
+  -> NL:? STORE:? NL:? LIFECYCLE:? {% v=> ({ kind: 'program', store: v[1], lifecycle: v[3] }) %}
+
+STORE
+  -> "store" _ %assign _ NL ASSIGNMENTS {% v=> ({ kind: 'top', type: 'store', assignments: v[5].children }) %}
+
+LIFECYCLE
+  -> "lifecycle" _ %assign _ NL ACTIONS {% v=> ({ kind: 'top', type: 'lifecycle', actions: v[5].children }) %}
+
+ACTIONS
+  -> ACTION {% v=> ({ kind: 'actions', type: 'solo', children: [v[0]] }) %}
+   | ACTIONS NL ACTION {% v=> ({ kind: 'actions', type: 'multiple', children: [...v[0].children, v[2]] }) %}
+
+ACTION
+  -> WORD %assign _ NL ACTION_STATEMENTS {% v=> ({ kind: 'action', type: v[0], statements: v[4].children }) %}
+
+ACTION_STATEMENTS
+  -> ACTION_STATEMENT {% v=> ({ kind: 'statements', children: [v[0]] }) %}
+   | ACTION_STATEMENTS NL ACTION_STATEMENT {% v=> ({ kind: 'statements', children: [...v[0].children, v[2]] }) %}
+
+ACTION_STATEMENT
+  -> "if" _ %assign _ NL ASSIGNMENTS {% v=> ({ kind: 'statement', type: 'if', assignments: v[5].children }) %}
+   | "do" _ %assign _ %word {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
+
+ASSIGNMENTS
+  -> ASSIGNMENT {% v => ({ kind: 'assignments', children: [v[0]] }) %}
+   | ASSIGNMENTS NL ASSIGNMENT {% v=> ({ kind: 'assignments', children: [...v[0].children, v[2]] })%}
+
+ASSIGNMENT
+  -> WORD _ %assign _ EXPR {% v=> ({ kind: 'assignment', type: v[0], value: v[4] }) %}
 
 
 ### Expressions -----------------------------------------------------------------------------------
@@ -62,12 +91,12 @@ program -> EXPR
 EXPR
   -> EXPR _ OP _ TERM {% v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] }) %}
    | TERM {% v=> ({ kind: 'expression', type: 'term', left: v[0] }) %}
+   | OP _ TERM
 
 
 TERM
-  ->  "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
+  -> "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
    | "(" _ ")" {% v => "empty parens to WIP" %}
-   | OP _ TERM
    | PRIM {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
 
 FUNC
@@ -85,22 +114,16 @@ PRIM
 
 ### Syntax ----------------------------------------------------------------------------------------
 
-# Word literal
 WORD -> %word	{% v => ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}
 
-# Number literal
 NUM -> %number	{% v => ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] }) %}
 
-# Reference
 REF -> %ref     {% v => ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]}) %}
 
-# Logical AND
 AND -> %and		{% v => ({ ...node('primitive', 'logical'), value: "and", token: v[0] }) %}
 
-# Logical OR
 OR -> %or		{% v => ({ ...node('primitive', 'logical'), value: "or", token: v[0] }) %}
 
-# Operators
 OP
    -> %plus		{% v=> ({ ...node('operator', 'add'), value: "+", token: v[0] }) %}
     | %minus		{% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
