@@ -83,8 +83,8 @@ const writeFunction = (node: IFunction, buffer: CompileBuffer) => {
   buffer.write(node.type);
   buffer.write('(');
 
-  node.args.forEach(arg => {
-    writeNode(arg, buffer);
+  node.arguments.forEach(argument => {
+    writeNode(argument, buffer);
     buffer.write(',');
   });
 

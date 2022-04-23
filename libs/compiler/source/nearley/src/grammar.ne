@@ -64,17 +64,17 @@ EXPR
 
 
 TERM
-  ->  "(" _ EXPR _ ")" {% v=> ({ kind: 'termT', type: 'expression', left: v[4] }) %}
+  ->  "(" _ EXPR _ ")" {% v=> ({ kind: 'term', type: 'expression', left: v[4] }) %}
    #| "(" _ ")" {% v => "empty parens to WIP" %}
    | OP _ TERM
    | PRIM {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
 
 FUNC
-  -> WORD _ "(" _ FUNC_ARGS _ ")" {% v => ({ kind: "function", type: v[0].value, args: v[4] }) %}
+  -> WORD _ "(" _ FUNC_ARGS _ ")" {% v => ({ kind: "function", type: v[0].value, arguments: v[4].arguments }) %}
 
 FUNC_ARGS
- -> EXPR {% v => ({ kind: 'arguments', type: 'single', args: [v[0]] }) %}
-  | EXPR _ FUNC_ARGS {% v => ({ kind: 'arguments', type: 'multiple', left: v[0], right: v[2], args: [v[0], ...v[2].args ] }) %}
+ -> EXPR {% v => ({ kind: 'arguments', type: 'single', arguments: [v[0]] }) %}
+  | EXPR _ "," _ FUNC_ARGS {% v => ({ kind: 'arguments', type: 'multiple', arguments: [v[0], ...v[4].arguments ] }) %}
 
 PRIM
    -> NUM		{% id %}

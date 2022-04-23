@@ -3,7 +3,6 @@
 // Bypasses TS6133. Allow declared but unused functions.
 // @ts-ignore
 function id(d: any[]): any { return d[0]; }
-declare var comma: any;
 declare var word: any;
 declare var number: any;
 declare var ref: any;
@@ -93,13 +92,12 @@ const grammar: Grammar = {
     {"name": "program", "symbols": ["EXPR"]},
     {"name": "EXPR", "symbols": ["EXPR", "_", "OP", "_", "TERM"], "postprocess": v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] })},
     {"name": "EXPR", "symbols": ["TERM"], "postprocess": v=> ({ kind: 'expression', type: 'term', left: v[0] })},
-    {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'termT', type: 'expression', left: v[4] })},
+    {"name": "TERM", "symbols": [{"literal":"("}, "_", "EXPR", "_", {"literal":")"}], "postprocess": v=> ({ kind: 'term', type: 'expression', left: v[4] })},
     {"name": "TERM", "symbols": ["OP", "_", "TERM"]},
     {"name": "TERM", "symbols": ["PRIM"], "postprocess": v=> ({ kind: 'term', type: 'primitive', value: v[0] })},
-    {"name": "FUNC", "symbols": ["WORD", "_", {"literal":"("}, "_", "FUNC_ARGS", "_", {"literal":")"}]},
-    {"name": "FUNC_ARGS", "symbols": ["EXPR"]},
-    {"name": "FUNC_ARGS", "symbols": ["EXPR", "_", (lexer.has("comma") ? {type: "comma"} : comma), "_", "FUNC_ARGS"]},
-    {"name": "FUNC_ARGS", "symbols": ["EXPR", "_", "FUNC_ARGS"]},
+    {"name": "FUNC", "symbols": ["WORD", "_", {"literal":"("}, "_", "FUNC_ARGS", "_", {"literal":")"}], "postprocess": v => ({ kind: "function", type: v[0].value, arguments: v[4].arguments })},
+    {"name": "FUNC_ARGS", "symbols": ["EXPR"], "postprocess": v => ({ kind: 'arguments', type: 'single', arguments: [v[0]] })},
+    {"name": "FUNC_ARGS", "symbols": ["EXPR", "_", "FUNC_ARGS"], "postprocess": v => ({ kind: 'arguments', type: 'multiple', arguments: [v[0], ...v[2].arguments ] })},
     {"name": "PRIM", "symbols": ["NUM"], "postprocess": id},
     {"name": "PRIM", "symbols": ["REF"], "postprocess": id},
     {"name": "PRIM", "symbols": ["FUNC"], "postprocess": id},
