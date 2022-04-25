@@ -1,12 +1,14 @@
-
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
  number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
+ mutadd: "+=",
+ mutsub: "-=",
+ mutmul: "*=",
+ mutdiv: "/=",
  lp: '(',
  rp: ')',
- inc: "+=",
  lte: '<=',
  lt: '<',
  gte: '>=',
@@ -74,7 +76,7 @@ ACTION_STATEMENTS
 ACTION_STATEMENT
  -> "if"  _ %assign _ NL ASSIGNMENTS         {% v=> ({ kind: 'statement', type: 'if', assignments: v[5] }) %}
   | "do"  _ %assign _ %word                  {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
-  | "set" _ %assign _ NL MUTATIONS           {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[4] }) %}
+  | "set" _ %assign _ NL MUTATIONS           {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[5] }) %}
 
 ASSIGNMENTS
  -> ASSIGNMENT                               {% v=> [v[0]] %}
@@ -84,11 +86,12 @@ ASSIGNMENT
  -> WORD _ %assign _ EXPR                    {% v=> ({ kind: 'assignment', type: v[0], value: v[4] }) %}
   
 MUTATIONS
- -> MUTATION
-  | MUTATIONS NL MUTATION
+ -> MUTATION                                 {% v=> [v[0]] %}
+  | MUTATIONS NL MUTATION                    {% v=> [...v[0], v[2]] %}
 
 MUTATION
- -> WORD _ %assign _ MUT:? _ EXPR
+ -> WORD _ %assign _ MUT _ EXPR              {% v=> ({ kind: 'mutation', type: v[0], value: v[6] }) %}
+  | WORD _ %assign _ EXPR                    {% v=> ({ kind: 'mutation', type: v[0], value: v[4] }) %}
 
 
 ### Expressions -----------------------------------------------------------------------------------
@@ -96,26 +99,25 @@ MUTATION
 EXPR
  -> EXPR _ OP _ TERM                         {% v=> ({ kind: 'expression', type: 'join', left: v[0], op: v[2], right: v[4] }) %}
   | TERM                                     {% v=> ({ kind: 'expression', type: 'term', left: v[0] }) %}
-  | OP _ TERM
 
 TERM
  -> "(" _ EXPR _ ")"                         {% v=> ({ kind: 'term', type: 'expression', left: v[2] }) %}
   | PRIM                                     {% v=> ({ kind: 'term', type: 'primitive', value: v[0] }) %}
 
 FUNC
- -> WORD _ "(" _ FUNC_ARGS _ ")"             {% v=> ({ kind: "function", type: v[0].value, arguments: v[4].arguments }) %}
+ -> WORD _ "(" _ ARGS _ ")"                  {% v=> ({ kind: "function", type: v[0].value, arguments: v[4] }) %}
 
-FUNC_ARGS
- -> EXPR                                     {% v=> ({ kind: 'arguments', type: 'single', arguments: [v[0]] }) %}
-  | EXPR _ "," _ FUNC_ARGS                   {% v=> ({ kind: 'arguments', type: 'multiple', arguments: [v[0], ...v[4].arguments] }) %}
-
- 
-### Syntax ----------------------------------------------------------------------------------------
+ARGS
+ -> EXPR                                     {% v=> ( [v[0]] ) %}
+  | EXPR _ "," _ ARGS                        {% v=> ( [v[0], ...v[4]] ) %}
 
 PRIM
  -> NUM                                      {% id %}
   | REF                                      {% id %}
   | FUNC                                     {% id %}
+
+ 
+### Symbols ----------------------------------------------------------------------------------------
 
 WORD -> %word                                {% v=> ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}
 
@@ -128,13 +130,18 @@ AND -> %and                                  {% v=> ({ ...node('primitive', 'log
 OR -> %or                                    {% v=> ({ ...node('primitive', 'logical'), value: "or", token: v[0] }) %}
 
 MUT
-  -> %inc                                    {% v=> ({ ...node('mutation', 'add'), token: v[0] }) %}
+  -> %mutadd                                 {% v=> ({ ...node('mutation', 'add'), token: v[0] }) %}
+   | %mutsub                                 {% v=> ({ ...node('mutation', 'subtract'), token: v[0] }) %}
+   | %mutmul                                 {% v=> ({ ...node('mutation', 'multiply'), token: v[0] }) %}
+   | %mutdiv                                 {% v=> ({ ...node('mutation', 'divide'), token: v[0] }) %}
 
 OP
   -> %plus                                   {% v=> ({ ...node('operator', 'add'), value: "+", token: v[0] }) %}
    | %minus                                  {% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
    | %multiply                               {% v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] }) %}
    | %divide                                 {% v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] }) %}
+   | %and                                    {% v=> ({ ...node('operator', 'and'), value: "&&", token: v[0] }) %}
+   | %or                                     {% v=> ({ ...node('operator', 'or'), value: "||", token: v[0] }) %}
 
 
 ### Whitespace --------------------------------------------------------------------------------------
