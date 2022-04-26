@@ -1,1 +1,4 @@
-a(1 + 1, 2 + 2, b(((3 - 3) / 3 + 3 * 3) * ((2 / 3) * 2)));
+const store = {};
+const run = () => {};
+
+window.slotr = { store, run };

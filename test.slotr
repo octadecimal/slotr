@@ -1,1 +1,15 @@
-__TEST__ EXPR a((1+1), (2+2), b(3-3/3+(3*3)*((2/3)*2)))
+store:
+  a: 5
+
+lifecycle:
+ action1:
+   if:
+    a: 5
+ action2:
+   do: wow
+   if:
+    a: 5
+   set:
+    a: += 5
+   if: 
+    b: 5+5

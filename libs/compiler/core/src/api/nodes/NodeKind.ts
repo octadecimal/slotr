@@ -4,4 +4,10 @@ export enum NodeKind {
   EXPRESSION = 'expression',
   OPERATOR = 'operator',
   FUNCTION = 'function',
+  ASSIGNMENT = 'assignment',
+  ACTION = 'action',
+  STORE = 'store',
+  LIFECYCLE = 'lifecycle',
+  PROGRAM = 'program',
+  STATEMENT = 'statement',
 }
