@@ -1,5 +1,7 @@
 import * as socketIO from 'socket.io';
 import * as express from 'express';
+import { Worker } from 'worker_threads';
+import { URL as NodeURL } from 'url';
 
 const app = express();
 
@@ -36,4 +38,21 @@ const startSocketServer = () => {
   return Promise.resolve();
 };
 
+const startWorker = () => {
+  const worker = new Worker(new URL('./app/worker.ts', import.meta.url) as NodeURL, { workerData: 'hey' });
+
+  worker.addListener('message', (e: string) => {
+    console.log('[main] Message:', e);
+    switch (e) {
+      case 'done':
+        console.log('[main] Worker complete');
+        break;
+    }
+  });
+
+  console.log('[main] Starting worker...');
+  worker.postMessage('start');
+};
+
 startSocketServer();
+startWorker();

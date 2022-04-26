@@ -2,6 +2,7 @@
   "extends": "../../../tsconfig.base.json",
   "files": [],
   "include": [],
+  "compilerOptions": { "module": "ESNext", "target": "ESNext" },
   "references": [
     {
       "path": "./tsconfig.app.json"
