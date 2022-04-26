@@ -10,6 +10,8 @@
     "compiler-target-as": "libs/compiler/target/as",
     "compiler-target-js": "libs/compiler/target/js",
     "server-core": "apps/server/core",
+    "server-node": "apps/server/node",
+    "server-root": "apps/server/root",
     "tests-reelset-generator": "apps/tests/reelset-generator"
   }
 }

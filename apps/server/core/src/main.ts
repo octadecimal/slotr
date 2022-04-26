@@ -1,3 +1,4 @@
+console.clear();
 import * as socketIO from 'socket.io';
 import * as express from 'express';
 import { Worker } from 'worker_threads';
@@ -15,13 +16,19 @@ const server = app.listen(port, () => {
 });
 server.on('error', console.error);
 
+const io = new socketIO.Server();
+
+let c: socketIO.Socket;
+
 const startSocketServer = () => {
   console.log('Starting socket server...');
 
-  const io = new socketIO.Server();
   io.on('connection', client => {
+    c = client;
     console.log('Connected', client.id);
     client.send('lol', { sup: 'yo' });
+
+    io.emit('WOW CONNECTION');
 
     client.join('global');
 
@@ -30,6 +37,8 @@ const startSocketServer = () => {
       client.send('pong');
       io.to('global').emit('hello!');
     });
+
+    startWorker();
   });
   io.listen(3000);
 
@@ -41,11 +50,16 @@ const startSocketServer = () => {
 const startWorker = () => {
   const worker = new Worker(new URL('./app/worker.ts', import.meta.url) as NodeURL, { workerData: 'hey' });
 
-  worker.addListener('message', (e: string) => {
+  worker.addListener('message', (e: { type: string; value: any }) => {
     console.log('[main] Message:', e);
-    switch (e) {
+    switch (e.type) {
       case 'done':
-        console.log('[main] Worker complete');
+        console.log('[main] Worker complete.');
+        worker.terminate();
+        break;
+      case 'progress':
+        console.log('Progress:', e.value);
+        c?.send(e);
         break;
     }
   });
@@ -55,4 +69,3 @@ const startWorker = () => {
 };
 
 startSocketServer();
-startWorker();

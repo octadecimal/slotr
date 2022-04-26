@@ -1,3 +1,4 @@
+/* eslint-disable no-case-declarations */
 /* eslint-disable @typescript-eslint/no-var-requires */
 import * as threads from 'worker_threads';
 // const threads = require('worker_threads');
@@ -9,11 +10,28 @@ if (threads.parentPort) {
     switch (e) {
       case 'start':
         // console.log('[worker] Starting...');
-        for (let i = 0; i < 1_000_000_000; i++) {
-          rand = Math.random();
+        const js = `
+        global.slotr = function() { return Math.random() }
+        `;
+        eval(js);
+
+        const lifecycle = (global as any).slotr;
+        let iter = 1;
+        let index = 0;
+        for (let i = 1; i < 1_000_000; i++) {
+          rand = lifecycle();
+
+          if (i === iter) {
+            index++;
+            iter *= 2;
+            threads.parentPort.postMessage({ type: 'progress', index: index, spins: i });
+          }
         }
+
+        console.log(lifecycle());
+
         // console.log('[worker] Done.');
-        threads.parentPort.postMessage('done');
+        threads.parentPort.postMessage({ type: 'done', value: 0 });
         break;
     }
   });
