@@ -21,7 +21,20 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import { AppWindow } from 'tabler-icons-react';
+import io from 'socket.io-client';
+
 import './App.css';
+
+const socket = io('http://localhost:3000', { transports: ['websocket'] });
+socket.connect();
+socket.on('connect', () => {
+  console.log('[connected]');
+
+  socket.send('ping');
+});
+socket.on('message', msg => {
+  console.log('[MESSAGE]', msg);
+});
 
 export function App() {
   const theme = useMantineTheme();

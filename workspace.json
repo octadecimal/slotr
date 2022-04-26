@@ -9,6 +9,7 @@
     "compiler-source-nearley": "libs/compiler/source/nearley",
     "compiler-target-as": "libs/compiler/target/as",
     "compiler-target-js": "libs/compiler/target/js",
+    "server-core": "apps/server/core",
     "tests-reelset-generator": "apps/tests/reelset-generator"
   }
 }

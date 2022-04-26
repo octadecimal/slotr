@@ -58,10 +58,12 @@
     "**/patches": true,
     "**/.eslintignore": true,
     "migrations.json": true,
-    "**/environments": true
+    "**/environments": true,
+    "**/jest.config.ts": true
   },
   "typescript.tsdk": "node_modules\\typescript\\lib",
   "cSpell.words": ["nearley", "nearleyc", "preinstall", "slotr"],
   "cSpell.ignoreWords": [],
-  "editor.defaultFormatter": "esbenp.prettier-vscode"
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "explorerExclude.backup": null
 }
