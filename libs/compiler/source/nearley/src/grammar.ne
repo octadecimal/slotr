@@ -74,8 +74,8 @@ ACTION_STATEMENTS
   | ACTION_STATEMENTS NL ACTION_STATEMENT    {% v=> [...v[0], v[2]] %}
 
 ACTION_STATEMENT
- -> "if"  _ %assign _ NL ASSIGNMENTS         {% v=> ({ kind: 'statement', type: 'if', assignments: v[5] }) %}
-  | "do"  _ %assign _ %word                  {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
+ -> "if"  _ %assign _ NL ASSIGNMENTS         {% v=> ({ kind: 'statement', type: 'if', value: v[5] }) %}
+  | "do"  _ %assign _ WORD                   {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
   | "set" _ %assign _ NL MUTATIONS           {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[5] }) %}
 
 ASSIGNMENTS
@@ -117,7 +117,7 @@ PRIM
   | FUNC                                     {% id %}
 
  
-### Symbols ----------------------------------------------------------------------------------------
+### Syntax ----------------------------------------------------------------------------------------
 
 WORD -> %word                                {% v=> ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}
 
