@@ -46,6 +46,13 @@
         "jestConfig": "apps/cli/slotrc/jest.config.js",
         "passWithNoTests": true
       }
+    },
+    "compile": {
+      "executor": "@nrwl/workspace:run-commands",
+      "options": {
+        "commands": ["nx build cli-slotrc", "node dist/apps/cli/slotrc/main.js"],
+        "parallel": false
+      }
     }
   },
   "tags": []

@@ -1,3 +1,5 @@
+@preprocessor typescript
+
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
@@ -57,10 +59,10 @@ PROGRAM
  -> NL:? STORE:? NL:? LIFECYCLE:?            {% v=> ({ kind: 'program', store: v[1], lifecycle: v[3] }) %}
 
 STORE
- -> "store" _ %assign _ NL ASSIGNMENTS       {% v=> ({ kind: 'top', type: 'store', assignments: v[5] }) %}
+ -> "store" _ %assign _ NL ASSIGNMENTS       {% v=> ({ kind: 'store', type: 'store', assignments: v[5] }) %}
 
 LIFECYCLE
- -> "lifecycle" _ %assign _ NL ACTIONS       {% v=> ({ kind: 'top', type: 'lifecycle', actions: v[5] }) %}
+ -> "lifecycle" _ %assign _ NL ACTIONS       {% v=> ({ kind: 'lifecycle', type: 'lifecycle', actions: v[5] }) %}
 
 ACTIONS
  -> ACTION                                   {% v=>  [v[0]] %}

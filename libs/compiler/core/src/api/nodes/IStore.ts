@@ -1,7 +1,9 @@
-import { INode } from "./INode";
+import { IAssignment } from './IAssignment';
+import { INode } from './INode';
+import { NodeKind } from './NodeKind';
 
 export interface IStore extends INode {
-  kind: 'top',
-  type: 'store',
-  assignments: 
+  kind: NodeKind.STORE;
+  type: 'store';
+  assignments: IAssignment[];
 }
