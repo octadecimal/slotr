@@ -5,9 +5,8 @@ export class RootSocket {
   private _socket: io.Socket | undefined;
 
   public connect = async () => {
-    invariant(!this._socket, 'Cannot connect, socket already exists.');
-
     return new Promise(resolve => {
+      invariant(!this._socket, 'Cannot connect, socket already exists.');
       this._socket = io.connect('http://localhost:3000', { transports: ['websocket'] });
 
       this._socket.on('connect', () => {
@@ -16,7 +15,7 @@ export class RootSocket {
       });
 
       this._socket.on('disconnect', () => {
-        console.log('[node] Socket disconnected.');
+        console.log('[node] Root disconnected.');
       });
     });
   };
@@ -25,27 +24,6 @@ export class RootSocket {
 const connect = async () => {
   const root = new RootSocket();
   await root.connect();
-
-  // const socket = io.connect('http://localhost:3000', { transports: ['websocket'] });
-
-  // socket.on('connect', () => {
-  //   console.log('[node] Socket connected.');
-
-  //   socket.on('message', message => {
-  //     switch (message.event) {
-  //       case 'onRegister':
-  //         console.log('[node] onRegister', message);
-  //     }
-  //   });
-
-  //   socket.emit('register');
-  // });
-
-  // socket.on('disconnect', () => {
-  //   console.log('[node] Socket disconnected.');
-  // });
-
-  // socket.connect();
 };
 
 connect();

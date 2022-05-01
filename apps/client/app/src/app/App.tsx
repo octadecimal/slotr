@@ -1,29 +1,11 @@
-import {
-  AppShell,
-  Aside,
-  Burger,
-  Button,
-  Card,
-  Footer,
-  Group,
-  Header,
-  MediaQuery,
-  Navbar,
-  Progress,
-  SegmentedControl,
-  Select,
-  Space,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-  useMantineTheme,
-} from '@mantine/core';
+import { AppShell, Aside, Burger, Button, Footer, Header, MediaQuery, Navbar, Stack, Text, Title, useMantineTheme } from '@mantine/core';
 import { useState } from 'react';
-import { AppWindow } from 'tabler-icons-react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import io from 'socket.io-client';
-
 import './App.css';
+import { Code } from './pages/Code';
+import { Home } from './pages/Home';
+import { Symbols } from './pages/Symbols';
 
 const socket = io('http://localhost:3000', { transports: ['websocket'] });
 socket.connect();
@@ -82,13 +64,7 @@ export function App() {
         <Header height={60} p="md">
           <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
             <MediaQuery largerThan="sm" styles={{ display: 'none' }}>
-              <Burger
-                opened={opened}
-                onClick={() => setOpened(o => !o)}
-                size="sm"
-                color={theme.colors.gray[6]}
-                mr="xl"
-              />
+              <Burger opened={opened} onClick={() => setOpened(o => !o)} size="sm" color={theme.colors.gray[6]} mr="xl" />
             </MediaQuery>
 
             <Title>slotr</Title>
@@ -96,34 +72,13 @@ export function App() {
         </Header>
       }
     >
-      <Stack align="flex-start">
-        <Progress style={{ width: '100%' }} size={'sm'} value={50} color="blue" />
-        <SegmentedControl size="sm" data={['slotr', 'compiled']} />
-        <Space />
-      </Stack>
-      <Stack>
-        <Card>
-          <Stack>
-            <Title order={3}>[S] Scatter</Title>
-            <Select data={['count', 'sequence']} />
-            <Select data={['count', 'sequence']} />
-            <Select data={['count', 'sequence']} />
-          </Stack>
-        </Card>
-        <Card>
-          <Stack>
-            <Title order={3}>[H1] High1</Title>
-            <Select data={['count', 'sequence']} />
-          </Stack>
-        </Card>
-        <Card>
-          <Stack>
-            <Title order={3}>[J] Jack</Title>
-            <Select data={['count', 'sequence']} />
-            <Select data={['count', 'sequence']} />
-          </Stack>
-        </Card>
-      </Stack>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/code" element={<Code />} />
+          <Route path="/symbols" element={<Symbols />} />
+        </Routes>
+      </BrowserRouter>
     </AppShell>
   );
 }
