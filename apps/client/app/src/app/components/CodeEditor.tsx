@@ -1,22 +1,88 @@
 import { SegmentedControl, Stack } from '@mantine/core';
-import Editor from '@monaco-editor/react';
+import Editor, { Monaco } from '@monaco-editor/react';
+import * as libmonaco from 'monaco-editor';
+import { useRef, useState } from 'react';
+import invariant from 'ts-invariant';
 import { useCodeEditor } from '../hooks/useCodeEditor';
+
+const files = {
+  slotr: {
+    name: 'slotr',
+    language: 'slotr',
+    value: 'some javascript',
+    theme: 'vs-dark',
+  },
+  compiled: {
+    name: 'style.css',
+    language: 'css',
+    value: 'some css',
+    theme: 'vs-dark',
+  },
+};
 
 interface ICodeEditorProps {
   id?: string;
 }
 
 export const CodeEditor = (props: ICodeEditorProps) => {
-  const editor = useCodeEditor();
+  const { monaco, loading } = useCodeEditor();
+  const [currentFile, setCurrentFile] = useState<keyof typeof files>('slotr');
+  const editorRef = useRef<libmonaco.editor.IStandaloneCodeEditor | null>(null);
 
-  if (editor.loading) {
+  const handleEditorMount = (editor: libmonaco.editor.IStandaloneCodeEditor, monaco: Monaco) => {
+    editorRef.current = editor;
+
+    setInterval(() => {
+      // randomizeErrors();
+    }, 200);
+
+    randomizeErrors();
+  };
+
+  const handleEditorChange = (value: string | undefined, ev: libmonaco.editor.IModelContentChangedEvent) => {
+    randomizeErrors();
+  };
+
+  const randomizeErrors = () => {
+    // Validate
+    invariant(monaco, 'Cannot perform operation. Monaco reference not set.');
+    invariant(editorRef.current, 'Cannot perform operation. Editor reference not set.');
+
+    // Get current model
+    const model = editorRef.current.getModel();
+    invariant(model, 'Cannot perform operation. Model not found');
+
+    // Set model markers
+    monaco.editor.setModelMarkers(model, 'slotr', [
+      {
+        startColumn: 1 + Math.round(Math.random() * model.getLineLength(1)),
+        endColumn: 1 + Math.round(Math.random() * model.getLineLength(1)),
+        startLineNumber: 1,
+        endLineNumber: 1,
+        severity: libmonaco.MarkerSeverity.Error,
+        message: 'Wow!',
+      },
+    ]);
+  };
+
+  if (loading) {
     return <div>loading code editor...</div>;
   }
 
   return (
     <Stack>
-      <SegmentedControl size="sm" data={['slotr', 'compiled']} />
-      <Editor height={755} theme="vs-dark" language="yaml" options={{ minimap: { enabled: false }, tabSize: 2 }} />
+      <SegmentedControl size="sm" data={['slotr', 'compiled']} onChange={(e: keyof typeof files) => setCurrentFile(e)} />
+      <Editor
+        height={755}
+        path={files[currentFile].name}
+        defaultValue={files[currentFile].value}
+        theme={files[currentFile].theme}
+        language={files[currentFile].language}
+        options={{ minimap: { enabled: false }, tabSize: 2 }}
+        saveViewState={false}
+        onMount={handleEditorMount}
+        onChange={handleEditorChange}
+      />
     </Stack>
   );
 };

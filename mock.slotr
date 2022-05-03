@@ -1,0 +1,89 @@
+store:
+  balance: 0
+  spinState: 0
+  freeSpins: 0
+  scatterCount: 0
+  reelTokens: []
+  visArea: []
+  wins: []
+
+
+lifecycle:
+  # Consume wager
+  macro: consumeWager
+
+  # Deduct free spins if in bonus
+  deductFreeSpins:
+    if:
+      spinState: 1
+    set:
+      freeSpins: -= 1
+
+  # Spin
+  spin:
+    do: spin
+
+  # Count reel tokens in bonus
+  countTokens:
+    do: countSymbol
+    if:
+      spinState: 1
+    params:
+      source: visArea
+      target: reelTokens
+      method: column
+
+  # Consume token
+  macro: consumeReelTokens(0...4)
+
+  # Evaluate wins
+  wins:
+    do: evaluateWins
+    params:
+      source: visArea
+      target: wins
+  
+  # Count scatters
+  countScatters:
+    do: countSymbol
+    params:
+      symbol: S
+      source: visArea
+      target: scatterCount
+  
+  # Trigger bonus if 3 or more scatters in base game
+  triggerBonus:
+    if:
+      scatterCount: >= 3
+    set:
+      spinState: 1
+      freeSpins: 5
+  
+  # Complete free spins if no free spins remain
+  completeFreeSpins:
+    if:
+      freeSpins: 0
+    set:
+      spinState: 0
+
+
+macros:
+  # Consumes a wager
+  consumeWager:
+    if:
+      spinState: 0
+    mutate:
+      balance: -= 1
+  
+  # Consumes reel tokens
+  consumeReelTokens:
+    do: fillColumn
+    if:
+      spinState: 1
+      reelTokens[$i]: 3
+    params:
+      symbol: W
+      target: visArea[$i]
+    set:
+      reelTokens[$i]: -= 3
+    

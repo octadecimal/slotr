@@ -62,7 +62,7 @@
     "**/jest.config.ts": true
   },
   "typescript.tsdk": "node_modules\\typescript\\lib",
-  "cSpell.words": ["nearley", "nearleyc", "preinstall", "slotr"],
+  "cSpell.words": ["libmonaco", "nearley", "nearleyc", "preinstall", "slotr"],
   "cSpell.ignoreWords": [],
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "explorerExclude.backup": null

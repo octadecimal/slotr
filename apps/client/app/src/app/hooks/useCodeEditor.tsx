@@ -11,5 +11,5 @@ export const useCodeEditor = () => {
     }
   }, [monaco]);
 
-  return { loading };
+  return { loading, monaco };
 };
