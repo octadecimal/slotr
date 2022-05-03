@@ -16,7 +16,7 @@ export const CodeEditor = (props: ICodeEditorProps) => {
   return (
     <Stack>
       <SegmentedControl size="sm" data={['slotr', 'compiled']} />
-      <Editor height={500} theme="vs-dark" language="yaml" options={{ minimap: { enabled: false } }} />
+      <Editor height={755} theme="vs-dark" language="yaml" options={{ minimap: { enabled: false }, tabSize: 2 }} />
     </Stack>
   );
 };

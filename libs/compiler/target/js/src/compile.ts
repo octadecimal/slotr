@@ -1,13 +1,17 @@
 import {
   AST,
   CompileBuffer,
+  IAction,
   IAssignment,
   IExpression,
+  IStatementIf,
   IFunction,
+  ILifecycle,
   INode,
   IOperator,
   IPrimitive,
   IProgram,
+  IStatement,
   IStore,
   ITerm,
   NodeKind,
@@ -39,6 +43,12 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
     case NodeKind.STORE:
       writeStore(node as IStore, buffer);
       break;
+    case NodeKind.LIFECYCLE:
+      writeLifecycle(node as ILifecycle, buffer);
+      break;
+    case NodeKind.ACTION:
+      writeAction(node as IAction, buffer);
+      break;
     case NodeKind.ASSIGNMENT:
       writeAssignment(node as IAssignment, buffer);
       break;
@@ -69,12 +79,51 @@ const writeProgram = (node: IProgram, buffer: CompileBuffer) => {
   if (node.store) {
     writeNode(node.store, buffer);
   }
+
+  if (node.lifecycle) {
+    writeNode(node.lifecycle, buffer);
+  }
 };
 
 const writeStore = (node: IStore, buffer: CompileBuffer) => {
   buffer.write(`\nconst store = {\n`);
   node.assignments.forEach(assignment => writeNode(assignment, buffer));
   buffer.write(`}\n`);
+};
+
+const writeLifecycle = (node: ILifecycle, buffer: CompileBuffer) => {
+  buffer.write(`const lifecycle = () => {\n`);
+  node.actions.forEach(action => writeNode(action, buffer));
+  buffer.write(`}\n`);
+};
+
+const writeAction = (node: IAction, buffer: CompileBuffer) => {
+  buffer.write(`\n// ${node.type.value}\n`);
+
+  const assignments = node.statements.filter(n => n.type === 'if').map(condition => condition.value) as IAssignment[];
+  console.log('[ASSIGNMENTS]\n', assignments);
+  console.log('---');
+
+  if (assignments.length > 0) {
+    buffer.write(`if(`);
+
+    assignments.forEach((assignment, index) => {
+      console.log('conidition:', assignment);
+
+      buffer.write(`${assignment.type.value} === true`);
+
+      if (index < assignments.length - 1) {
+        buffer.write(` && `);
+      }
+      // buffer.write(`${assignment.type.value} === ${writeNode(assignment.value, buffer)}`);
+    });
+
+    buffer.write(`){\n`);
+  }
+
+  console.log('conditions:', assignments);
+
+  buffer.write(`// effect(params, store)\n`);
 };
 
 const writeAssignment = (node: IAssignment, buffer: CompileBuffer) => {

@@ -5,4 +5,5 @@ import { NodeKind } from './NodeKind';
 export interface IStatement extends INode {
   kind: NodeKind.STATEMENT;
   type: StatementType;
+  // value: INode;
 }

@@ -3,9 +3,7 @@ store:
   b: 3
 
 lifecycle:
- action1:
-   if:
-    a: 5
+
  action2:
    do: wow
    if:

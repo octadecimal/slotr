@@ -4,3 +4,9 @@ const store = {
   a: (1),
   b: (3),
 }
+const lifecycle = () => {
+
+// action2
+if(a === true && b === true){
+// effect(params, store)
+}

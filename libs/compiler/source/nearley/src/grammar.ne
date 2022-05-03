@@ -1,5 +1,3 @@
-@preprocessor typescript
-
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
@@ -43,14 +41,15 @@ const expr = (left, right) => ({ kind: "EXPR", left, right })
 ### Entry -----------------------------------------------------------------------------------------
 
 main 
- -> PROGRAM  _ NL:*                          {% id %}
-  | test     _ NL:*                          {% id %}
+ -> PROGRAM  _ NL:*                             {% id %}
+  | test     _ NL:*                             {% id %}
 
 test 
- -> "__TEST__" _ "EXPR"     _ NL:? EXPR      {% v=> [v[5]] %}
-  | "__TEST__" _ "ACTION"   _ NL:? ACTION    {% v=> [v[5]] %}
-  | "__TEST__" _ "STORE"    _ NL:? STORE     {% v=> [v[5]] %}
-  | "__TEST__" _ "MUTATION" _ NL:? MUTATION  {% v=> [v[5]] %}
+ -> "__TEST__" _ "EXPR"       _ NL:? EXPR       {% v=> [v[5]] %}
+  | "__TEST__" _ "ACTION"     _ NL:? ACTION     {% v=> [v[5]] %}
+  | "__TEST__" _ "STORE"      _ NL:? STORE      {% v=> [v[5]] %}
+  | "__TEST__" _ "MUTATION"   _ NL:? MUTATION   {% v=> [v[5]] %}
+  | "__TEST__" _ "CONDITION"  _ NL:? CONDITION  {% v=> [v[5]] %}
 
 
 ### Program ---------------------------------------------------------------------------------------
@@ -59,10 +58,10 @@ PROGRAM
  -> NL:? STORE:? NL:? LIFECYCLE:?            {% v=> ({ kind: 'program', store: v[1], lifecycle: v[3] }) %}
 
 STORE
- -> "store" _ %assign _ NL ASSIGNMENTS       {% v=> ({ kind: 'store', type: 'store', assignments: v[5] }) %}
+ -> "store" _ %assign _ NL ASSIGNMENTS       {% v=> ({ kind: 'top', type: 'store', assignments: v[5] }) %}
 
 LIFECYCLE
- -> "lifecycle" _ %assign _ NL ACTIONS       {% v=> ({ kind: 'lifecycle', type: 'lifecycle', actions: v[5] }) %}
+ -> "lifecycle" _ %assign _ NL ACTIONS       {% v=> ({ kind: 'top', type: 'lifecycle', actions: v[5] }) %}
 
 ACTIONS
  -> ACTION                                   {% v=>  [v[0]] %}
@@ -76,7 +75,7 @@ ACTION_STATEMENTS
   | ACTION_STATEMENTS NL ACTION_STATEMENT    {% v=> [...v[0], v[2]] %}
 
 ACTION_STATEMENT
- -> "if"  _ %assign _ NL ASSIGNMENTS         {% v=> ({ kind: 'statement', type: 'if', value: v[5] }) %}
+ -> "if"  _ %assign _ NL EVALUATIONS         {% v=> ({ kind: 'statement', type: 'if', value: v[5] }) %}
   | "do"  _ %assign _ WORD                   {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
   | "set" _ %assign _ NL MUTATIONS           {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[5] }) %}
 
@@ -86,6 +85,21 @@ ASSIGNMENTS
 
 ASSIGNMENT
  -> WORD _ %assign _ EXPR                    {% v=> ({ kind: 'assignment', type: v[0], value: v[4] }) %}
+
+EVALUATIONS
+ -> EVALUATION                               {% v=> [v[0]] %}
+  | EVALUATIONS NL EVALUATION                {% v=> [...v[0], v[2]] %}
+ 
+EVALUATION
+ -> WORD _ %assign _ CONDITIONS              {% v=> ({ kind: 'evaluation', type: v[0], value: v[4] }) %}
+  
+CONDITIONS
+ -> CONDITION                                {% v=> [v[0]] %}
+  | CONDITIONS NL CONDITION                  {% v=> [...v[0], v[2]] %}
+
+CONDITION
+ -> COND                                     {% v=> v[0] %}
+  | CONDITION _ LOG _ COND                   {% v=> ({ kind: 'condition', type: v[2], value: [v[0], v[4]] }) %}
   
 MUTATIONS
  -> MUTATION                                 {% v=> [v[0]] %}
@@ -113,6 +127,10 @@ ARGS
  -> EXPR                                     {% v=> ( [v[0]] ) %}
   | EXPR _ "," _ ARGS                        {% v=> ( [v[0], ...v[4]] ) %}
 
+COND
+ -> CMP _ EXPR                               {% v=> ({ kind: 'evaluation', type: v[0], value: v[2] }) %}
+  #| EXPR
+
 PRIM
  -> NUM                                      {% id %}
   | REF                                      {% id %}
@@ -127,23 +145,29 @@ NUM -> %number                               {% v=> ({ ...node('primitive', 'num
 
 REF -> %ref                                  {% v=> ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]}) %}
 
-AND -> %and                                  {% v=> ({ ...node('primitive', 'logical'), value: "and", token: v[0] }) %}
-
-OR -> %or                                    {% v=> ({ ...node('primitive', 'logical'), value: "or", token: v[0] }) %}
+LOG
+  -> %and                                    {% v=> ({ ...node('logic', 'and'), token: v[0] }) %}
+   | %or                                     {% v=> ({ ...node('logic', 'or'), token: v[0] }) %}
 
 MUT
   -> %mutadd                                 {% v=> ({ ...node('mutation', 'add'), token: v[0] }) %}
    | %mutsub                                 {% v=> ({ ...node('mutation', 'subtract'), token: v[0] }) %}
    | %mutmul                                 {% v=> ({ ...node('mutation', 'multiply'), token: v[0] }) %}
    | %mutdiv                                 {% v=> ({ ...node('mutation', 'divide'), token: v[0] }) %}
+   
+CMP
+  -> %lt                                     {% v=> ({ ...node('comparison', 'lt'), token: v[0] }) %}
+   | %lte                                    {% v=> ({ ...node('comparison', 'lte'), token: v[0] }) %}
+   | %gt                                     {% v=> ({ ...node('comparison', 'gt'), token: v[0] }) %}
+   | %gte                                    {% v=> ({ ...node('comparison', 'gte'), token: v[0] }) %}
 
 OP
   -> %plus                                   {% v=> ({ ...node('operator', 'add'), value: "+", token: v[0] }) %}
    | %minus                                  {% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
    | %multiply                               {% v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] }) %}
    | %divide                                 {% v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] }) %}
-   | %and                                    {% v=> ({ ...node('operator', 'and'), value: "&&", token: v[0] }) %}
-   | %or                                     {% v=> ({ ...node('operator', 'or'), value: "||", token: v[0] }) %}
+   #| %and                                    {% v=> ({ ...node('operator', 'and'), value: "&&", token: v[0] }) %}
+   #| %or                                     {% v=> ({ ...node('operator', 'or'), value: "||", token: v[0] }) %}
 
 
 ### Whitespace --------------------------------------------------------------------------------------

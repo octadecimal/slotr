@@ -10,4 +10,5 @@ export enum NodeKind {
   LIFECYCLE = 'lifecycle',
   PROGRAM = 'program',
   STATEMENT = 'statement',
+  EVALUATION = 'evaluation',
 }
