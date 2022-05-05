@@ -11,4 +11,9 @@ export enum NodeKind {
   PROGRAM = 'program',
   STATEMENT = 'statement',
   EVALUATION = 'evaluation',
+  ARRAY = 'array',
+  ID = 'identifier',
+  CONDITION = 'condition',
+  CONDITIONAL = 'conditional',
+  COMPARISON = 'comparison',
 }

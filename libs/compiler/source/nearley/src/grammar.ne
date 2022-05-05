@@ -1,5 +1,4 @@
 @preprocessor typescript
-
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
@@ -65,10 +64,10 @@ PROGRAM
  -> NL:? STORE:? NL:? LIFECYCLE:?            {% v=> ({ kind: 'program', store: v[1], lifecycle: v[3] }) %}
 
 STORE
- -> "store" _ %assign _ NL ASSIGNMENTS       {% v=> ({ kind: 'top', type: 'store', assignments: v[5] }) %}
+ -> "store" _ %assign _ NL ASSIGNMENTS       {% v=> ({ kind: 'store', type: 'store', assignments: v[5] }) %}
 
 LIFECYCLE
- -> "lifecycle" _ %assign _ NL ACTIONS       {% v=> ({ kind: 'top', type: 'lifecycle', actions: v[5] }) %}
+ -> "lifecycle" _ %assign _ NL ACTIONS       {% v=> ({ kind: 'lifecycle', type: 'lifecycle', actions: v[5] }) %}
 
 ACTIONS
  -> ACTION                                   {% v=>  [v[0]] %}
@@ -91,15 +90,15 @@ ASSIGNMENTS
   | ASSIGNMENTS NL ASSIGNMENT                {% v=> [...v[0], v[2]] %}
 
 ASSIGNMENT
- -> WORD _ %assign _ EXPR                    {% v=> ({ kind: 'assignment', type: v[0], value: v[4] }) %}
+ -> ID _ %assign _ EXPR                      {% v=> ({ kind: 'assignment', identifier: v[0], value: v[4] }) %}
 
 EVALUATIONS
  -> EVALUATION                               {% v=> [v[0]] %}
   | EVALUATIONS NL EVALUATION                {% v=> [...v[0], v[2]] %}
  
 EVALUATION
- -> ID _ %assign _ CONDITION                 {% v=> ({ kind: 'evaluation', type: 'condition', identifier: v[0], value: v[4] }) %}
-  | ID _ %assign _ EXPR                      {% v=> ({ kind: 'evaluation', type: 'expression', identifier: v[0], value: v[4] }) %}
+ -> ID _ %assign _ CONDITION                 {% v=> ({ kind: 'evaluation', type: 'condition', identifier: v[0], condition: v[4] }) %}
+  | ID _ %assign _ EXPR                      {% v=> ({ kind: 'evaluation', type: 'expression', identifier: v[0], condition: { subconditions: [v[4]] } }) %}
 
 CONDITION
  -> COND                                     {% v=> ({ kind: 'condition', type: null, subconditions: [v[0]] }) %}

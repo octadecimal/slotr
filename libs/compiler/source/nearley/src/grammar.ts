@@ -5,16 +5,20 @@
 function id(d: any[]): any { return d[0]; }
 declare var assign: any;
 declare var word: any;
-declare var number: any;
 declare var ref: any;
+declare var number: any;
+declare var minus: any;
 declare var and: any;
 declare var or: any;
 declare var mutadd: any;
 declare var mutsub: any;
 declare var mutmul: any;
 declare var mutdiv: any;
+declare var lt: any;
+declare var lte: any;
+declare var gt: any;
+declare var gte: any;
 declare var plus: any;
-declare var minus: any;
 declare var multiply: any;
 declare var divide: any;
 declare var space: any;
@@ -22,7 +26,7 @@ declare var newline: any;
 
 const moo = require('moo');
 const lexer = moo.compile({
- number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
+ number: /[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  mutadd: "+=",
  mutsub: "-=",
@@ -30,6 +34,8 @@ const lexer = moo.compile({
  mutdiv: "/=",
  lp: '(',
  rp: ')',
+ lb: "[",
+ rb: "]",
  lte: '<=',
  lt: '<',
  gte: '>=',
@@ -104,6 +110,18 @@ const grammar: Grammar = {
     {"name": "test$ebnf$4", "symbols": ["NL"], "postprocess": id},
     {"name": "test$ebnf$4", "symbols": [], "postprocess": () => null},
     {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"MUTATION"}, "_", "test$ebnf$4", "MUTATION"], "postprocess": v=> [v[5]]},
+    {"name": "test$ebnf$5", "symbols": ["NL"], "postprocess": id},
+    {"name": "test$ebnf$5", "symbols": [], "postprocess": () => null},
+    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"CONDITION"}, "_", "test$ebnf$5", "CONDITION"], "postprocess": v=> [v[5]]},
+    {"name": "test$ebnf$6", "symbols": ["NL"], "postprocess": id},
+    {"name": "test$ebnf$6", "symbols": [], "postprocess": () => null},
+    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"ARRAY"}, "_", "test$ebnf$6", "ARRAY"], "postprocess": v=> [v[5]]},
+    {"name": "test$ebnf$7", "symbols": ["NL"], "postprocess": id},
+    {"name": "test$ebnf$7", "symbols": [], "postprocess": () => null},
+    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"PRIM"}, "_", "test$ebnf$7", "PRIM"], "postprocess": v=> [v[5]]},
+    {"name": "test$ebnf$8", "symbols": ["NL"], "postprocess": id},
+    {"name": "test$ebnf$8", "symbols": [], "postprocess": () => null},
+    {"name": "test", "symbols": [{"literal":"__TEST__"}, "_", {"literal":"NUM"}, "_", "test$ebnf$8", "NUM"], "postprocess": v=> [v[5]]},
     {"name": "PROGRAM$ebnf$1", "symbols": ["NL"], "postprocess": id},
     {"name": "PROGRAM$ebnf$1", "symbols": [], "postprocess": () => null},
     {"name": "PROGRAM$ebnf$2", "symbols": ["STORE"], "postprocess": id},
@@ -120,12 +138,18 @@ const grammar: Grammar = {
     {"name": "ACTION", "symbols": ["WORD", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "ACTION_STATEMENTS"], "postprocess": v=> ({ kind: 'action', type: v[0], statements: v[4] })},
     {"name": "ACTION_STATEMENTS", "symbols": ["ACTION_STATEMENT"], "postprocess": v=> [v[0]]},
     {"name": "ACTION_STATEMENTS", "symbols": ["ACTION_STATEMENTS", "NL", "ACTION_STATEMENT"], "postprocess": v=> [...v[0], v[2]]},
-    {"name": "ACTION_STATEMENT", "symbols": [{"literal":"if"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "ASSIGNMENTS"], "postprocess": v=> ({ kind: 'statement', type: 'if', value: v[5] })},
+    {"name": "ACTION_STATEMENT", "symbols": [{"literal":"if"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "EVALUATIONS"], "postprocess": v=> ({ kind: 'statement', type: 'if', evaluations: v[5] })},
     {"name": "ACTION_STATEMENT", "symbols": [{"literal":"do"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "WORD"], "postprocess": v=> ({ kind: 'statement', type: 'do', value: v[4] })},
-    {"name": "ACTION_STATEMENT", "symbols": [{"literal":"set"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "MUTATIONS"], "postprocess": v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[5] })},
+    {"name": "ACTION_STATEMENT", "symbols": [{"literal":"set"}, "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "NL", "MUTATIONS"], "postprocess": v=> ({ kind: 'statement', type: 'set', operator: v[6], value: v[5] })},
     {"name": "ASSIGNMENTS", "symbols": ["ASSIGNMENT"], "postprocess": v=> [v[0]]},
     {"name": "ASSIGNMENTS", "symbols": ["ASSIGNMENTS", "NL", "ASSIGNMENT"], "postprocess": v=> [...v[0], v[2]]},
-    {"name": "ASSIGNMENT", "symbols": ["WORD", "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "EXPR"], "postprocess": v=> ({ kind: 'assignment', type: v[0], value: v[4] })},
+    {"name": "ASSIGNMENT", "symbols": ["ID", "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "EXPR"], "postprocess": v=> ({ kind: 'assignment', identifier: v[0], value: v[4] })},
+    {"name": "EVALUATIONS", "symbols": ["EVALUATION"], "postprocess": v=> [v[0]]},
+    {"name": "EVALUATIONS", "symbols": ["EVALUATIONS", "NL", "EVALUATION"], "postprocess": v=> [...v[0], v[2]]},
+    {"name": "EVALUATION", "symbols": ["ID", "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "CONDITION"], "postprocess": v=> ({ kind: 'evaluation', type: 'condition', identifier: v[0], condition: v[4] })},
+    {"name": "EVALUATION", "symbols": ["ID", "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "EXPR"], "postprocess": v=> ({ kind: 'evaluation', type: 'expression', identifier: v[0], condition: { subconditions: [v[4]] } })},
+    {"name": "CONDITION", "symbols": ["COND"], "postprocess": v=> ({ kind: 'condition', type: null, subconditions: [v[0]] })},
+    {"name": "CONDITION", "symbols": ["CONDITION", "_", "LOG", "_", "COND"], "postprocess": v=> ({ kind: 'condition', type: v[2], subconditions: [...v[0].subconditions, v[4]] })},
     {"name": "MUTATIONS", "symbols": ["MUTATION"], "postprocess": v=> [v[0]]},
     {"name": "MUTATIONS", "symbols": ["MUTATIONS", "NL", "MUTATION"], "postprocess": v=> [...v[0], v[2]]},
     {"name": "MUTATION", "symbols": ["WORD", "_", (lexer.has("assign") ? {type: "assign"} : assign), "_", "MUT", "_", "EXPR"], "postprocess": v=> ({ kind: 'mutation', type: v[0], value: v[6] })},
@@ -137,24 +161,33 @@ const grammar: Grammar = {
     {"name": "FUNC", "symbols": ["WORD", "_", {"literal":"("}, "_", "ARGS", "_", {"literal":")"}], "postprocess": v=> ({ kind: "function", type: v[0].value, arguments: v[4] })},
     {"name": "ARGS", "symbols": ["EXPR"], "postprocess": v=> ( [v[0]] )},
     {"name": "ARGS", "symbols": ["EXPR", "_", {"literal":","}, "_", "ARGS"], "postprocess": v=> ( [v[0], ...v[4]] )},
+    {"name": "COND", "symbols": ["CMP", "_", "EXPR"], "postprocess": v=> ({ kind: 'conditional', type: v[0], value: v[2] })},
+    {"name": "ARRAY", "symbols": [{"literal":"["}, "_", "ARGS", "_", {"literal":"]"}], "postprocess": v=> ({ kind: 'array', type: 'populated', members: v[2] })},
+    {"name": "ARRAY", "symbols": [{"literal":"["}, "_", {"literal":"]"}], "postprocess": v=> ({ kind: 'array', type: 'empty', members: [] })},
     {"name": "PRIM", "symbols": ["NUM"], "postprocess": id},
     {"name": "PRIM", "symbols": ["REF"], "postprocess": id},
+    {"name": "PRIM", "symbols": ["ARRAY"], "postprocess": id},
     {"name": "PRIM", "symbols": ["FUNC"], "postprocess": id},
     {"name": "WORD", "symbols": [(lexer.has("word") ? {type: "word"} : word)], "postprocess": v=> ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] })},
-    {"name": "NUM", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": v=> ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] })},
     {"name": "REF", "symbols": [(lexer.has("ref") ? {type: "ref"} : ref)], "postprocess": v=> ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]})},
-    {"name": "AND", "symbols": [(lexer.has("and") ? {type: "and"} : and)], "postprocess": v=> ({ ...node('primitive', 'logical'), value: "and", token: v[0] })},
-    {"name": "OR", "symbols": [(lexer.has("or") ? {type: "or"} : or)], "postprocess": v=> ({ ...node('primitive', 'logical'), value: "or", token: v[0] })},
+    {"name": "ID", "symbols": ["WORD", {"literal":"["}, "REF", {"literal":"]"}], "postprocess": v=> ({ ...node('primitive', 'identifier'), value: v[0].value, ref: v[2], token: v[0]})},
+    {"name": "ID", "symbols": ["WORD"], "postprocess": v=> ({ ...node('primitive', 'identifier'), value: v[0].value, ref: null, token: v[0]})},
+    {"name": "NUM", "symbols": [(lexer.has("number") ? {type: "number"} : number)], "postprocess": v=> ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] })},
+    {"name": "NUM", "symbols": [(lexer.has("minus") ? {type: "minus"} : minus), (lexer.has("number") ? {type: "number"} : number)], "postprocess": v=> ({ ...node('primitive', 'number'), value: v[1].value *= -1, token: v[1] })},
+    {"name": "LOG", "symbols": [(lexer.has("and") ? {type: "and"} : and)], "postprocess": v=> ({ ...node('logic', 'and'), token: v[0] })},
+    {"name": "LOG", "symbols": [(lexer.has("or") ? {type: "or"} : or)], "postprocess": v=> ({ ...node('logic', 'or'), token: v[0] })},
     {"name": "MUT", "symbols": [(lexer.has("mutadd") ? {type: "mutadd"} : mutadd)], "postprocess": v=> ({ ...node('mutation', 'add'), token: v[0] })},
     {"name": "MUT", "symbols": [(lexer.has("mutsub") ? {type: "mutsub"} : mutsub)], "postprocess": v=> ({ ...node('mutation', 'subtract'), token: v[0] })},
     {"name": "MUT", "symbols": [(lexer.has("mutmul") ? {type: "mutmul"} : mutmul)], "postprocess": v=> ({ ...node('mutation', 'multiply'), token: v[0] })},
     {"name": "MUT", "symbols": [(lexer.has("mutdiv") ? {type: "mutdiv"} : mutdiv)], "postprocess": v=> ({ ...node('mutation', 'divide'), token: v[0] })},
+    {"name": "CMP", "symbols": [(lexer.has("lt") ? {type: "lt"} : lt)], "postprocess": v=> ({ ...node('comparison', 'lt'), token: v[0] })},
+    {"name": "CMP", "symbols": [(lexer.has("lte") ? {type: "lte"} : lte)], "postprocess": v=> ({ ...node('comparison', 'lte'), token: v[0] })},
+    {"name": "CMP", "symbols": [(lexer.has("gt") ? {type: "gt"} : gt)], "postprocess": v=> ({ ...node('comparison', 'gt'), token: v[0] })},
+    {"name": "CMP", "symbols": [(lexer.has("gte") ? {type: "gte"} : gte)], "postprocess": v=> ({ ...node('comparison', 'gte'), token: v[0] })},
     {"name": "OP", "symbols": [(lexer.has("plus") ? {type: "plus"} : plus)], "postprocess": v=> ({ ...node('operator', 'add'), value: "+", token: v[0] })},
     {"name": "OP", "symbols": [(lexer.has("minus") ? {type: "minus"} : minus)], "postprocess": v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] })},
     {"name": "OP", "symbols": [(lexer.has("multiply") ? {type: "multiply"} : multiply)], "postprocess": v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] })},
     {"name": "OP", "symbols": [(lexer.has("divide") ? {type: "divide"} : divide)], "postprocess": v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] })},
-    {"name": "OP", "symbols": [(lexer.has("and") ? {type: "and"} : and)], "postprocess": v=> ({ ...node('operator', 'and'), value: "&&", token: v[0] })},
-    {"name": "OP", "symbols": [(lexer.has("or") ? {type: "or"} : or)], "postprocess": v=> ({ ...node('operator', 'or'), value: "||", token: v[0] })},
     {"name": "_$ebnf$1", "symbols": [(lexer.has("space") ? {type: "space"} : space)], "postprocess": id},
     {"name": "_$ebnf$1", "symbols": [], "postprocess": () => null},
     {"name": "_", "symbols": ["_$ebnf$1"], "postprocess": v=> node('whitespace', 'optional')},

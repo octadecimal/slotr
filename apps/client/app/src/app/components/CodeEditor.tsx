@@ -8,7 +8,7 @@ import { useCodeEditor } from '../hooks/useCodeEditor';
 const files = {
   slotr: {
     name: 'slotr',
-    language: 'slotr',
+    language: 'yaml',
     value: 'some javascript',
     theme: 'vs-dark',
   },
@@ -33,7 +33,7 @@ export const CodeEditor = (props: ICodeEditorProps) => {
     editorRef.current = editor;
 
     setInterval(() => {
-      // randomizeErrors();
+      randomizeErrors();
     }, 200);
 
     randomizeErrors();

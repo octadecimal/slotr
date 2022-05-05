@@ -5,6 +5,6 @@ import { NodeKind } from './NodeKind';
 
 export interface IAssignment extends INode {
   kind: NodeKind.ASSIGNMENT;
-  type: IPrimitive;
+  identifier: IPrimitive;
   value: IExpression;
 }

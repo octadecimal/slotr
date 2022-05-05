@@ -86,4 +86,3 @@ macros:
       target: visArea[$i]
     set:
       reelTokens[$i]: -= 3
-    

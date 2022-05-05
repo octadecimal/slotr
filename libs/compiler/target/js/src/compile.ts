@@ -17,6 +17,11 @@ import {
   NodeKind,
   OperatorType,
   TermType,
+  IArray,
+  IEvaluation,
+  ICondition,
+  IConditional,
+  IComparison,
 } from '@slotr/compiler/core';
 import invariant from 'ts-invariant';
 
@@ -52,6 +57,9 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
     case NodeKind.ASSIGNMENT:
       writeAssignment(node as IAssignment, buffer);
       break;
+    case NodeKind.EVALUATION:
+      writeEvaluation(node as IEvaluation, buffer);
+      break;
     case NodeKind.EXPRESSION:
       writeExpression(node as IExpression, buffer);
       break;
@@ -66,6 +74,15 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
       break;
     case NodeKind.OPERATOR:
       writeOperator(node as IOperator, buffer);
+      break;
+    case NodeKind.ARRAY:
+      writeArray(node as IArray, buffer);
+      break;
+    case NodeKind.CONDITIONAL:
+      writeConditional(node as IConditional, buffer);
+      break;
+    case NodeKind.COMPARISON:
+      writeComparison(node as IComparison, buffer);
       break;
     default:
       invariant(false, `Unhandled node kind: ${node.kind}\n${JSON.stringify(node, null, 2)}`);
@@ -100,34 +117,42 @@ const writeLifecycle = (node: ILifecycle, buffer: CompileBuffer) => {
 const writeAction = (node: IAction, buffer: CompileBuffer) => {
   buffer.write(`\n// ${node.type.value}\n`);
 
-  const assignments = node.statements.filter(n => n.type === 'if').map(condition => condition.value) as IAssignment[];
-  console.log('[ASSIGNMENTS]\n', assignments);
-  console.log('---');
+  const ifStatements = node.statements.filter(n => n.type === 'if') as IStatementIf[];
+  const evaluations = ifStatements.reduce<IEvaluation[]>((prev, curr) => [...prev, ...curr.evaluations], []);
 
-  if (assignments.length > 0) {
-    buffer.write(`if(`);
+  buffer.write('if(');
+  evaluations.forEach((evaluation, index) => {
+    writeEvaluation(evaluation, buffer);
+    // index < evaluations.length - 1 && buffer.write(' && ');
+    index < evaluations.length - 1 && buffer.write(` && `);
+  });
+  buffer.write(') {\n');
 
-    assignments.forEach((assignment, index) => {
-      console.log('conidition:', assignment);
+  buffer.write(`  // effect(params, store)\n`);
 
-      buffer.write(`${assignment.type.value} === true`);
+  buffer.write('}\n');
+};
 
-      if (index < assignments.length - 1) {
-        buffer.write(` && `);
-      }
-      // buffer.write(`${assignment.type.value} === ${writeNode(assignment.value, buffer)}`);
-    });
+const writeEvaluation = (node: IEvaluation, buffer: CompileBuffer) => {
+  node.condition.subconditions.forEach(subcondition => {
+    buffer.write(`store['${node.identifier.value}'] `);
 
-    buffer.write(`){\n`);
-  }
+    if (subcondition.kind === NodeKind.EXPRESSION) {
+      buffer.write('=== ');
+    }
 
-  console.log('conditions:', assignments);
+    writeNode(subcondition, buffer);
+  });
+};
 
-  buffer.write(`// effect(params, store)\n`);
+const writeConditional = (node: IConditional, buffer: CompileBuffer) => {
+  writeNode(node.type, buffer);
+  buffer.write(' ');
+  writeNode(node.value, buffer);
 };
 
 const writeAssignment = (node: IAssignment, buffer: CompileBuffer) => {
-  buffer.write(`  ${node.type.value}: `);
+  buffer.write(`  ${node.identifier.value}: `);
   writeNode(node.value, buffer);
   buffer.write(',\n');
 };
@@ -173,6 +198,17 @@ const writeFunction = (node: IFunction, buffer: CompileBuffer) => {
   buffer.write(')');
 };
 
+const writeArray = (node: IArray, buffer: CompileBuffer) => {
+  buffer.write('[');
+
+  node.members.forEach((member, index) => {
+    writeNode(member, buffer);
+    index < node.members.length - 1 && buffer.write(',');
+  });
+
+  buffer.write(']');
+};
+
 const writeOperator = (node: IOperator, buffer: CompileBuffer) => {
   switch (node.type) {
     case OperatorType.ADD:
@@ -189,6 +225,23 @@ const writeOperator = (node: IOperator, buffer: CompileBuffer) => {
       break;
     default:
       throw new Error(`Unhandled operator "${node?.type}":\n${JSON.stringify(node, null, 2)}`);
+  }
+};
+
+const writeComparison = (node: IComparison, buffer: CompileBuffer) => {
+  switch (node.type) {
+    case 'lt':
+      buffer.write('<');
+      break;
+    case 'lte':
+      buffer.write('<=');
+      break;
+    case 'gt':
+      buffer.write('>');
+      break;
+    case 'gte':
+      buffer.write('>=');
+      break;
   }
 };
 
