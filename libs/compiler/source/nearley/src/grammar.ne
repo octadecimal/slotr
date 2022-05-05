@@ -1,7 +1,9 @@
+@preprocessor typescript
+
 @{%
 const moo = require('moo');
 const lexer = moo.compile({
- number: /(?:\-?)[0-9]+(?:\.[0-9]+)?/,
+ number: /[0-9]+(?:\.[0-9]+)?/,
  string:  /"(?:\\["\\]|[^\n"\\])*"/,
  mutadd: "+=",
  mutsub: "-=",
@@ -9,6 +11,8 @@ const lexer = moo.compile({
  mutdiv: "/=",
  lp: '(',
  rp: ')',
+ lb: "[",
+ rb: "]",
  lte: '<=',
  lt: '<',
  gte: '>=',
@@ -50,6 +54,9 @@ test
   | "__TEST__" _ "STORE"      _ NL:? STORE      {% v=> [v[5]] %}
   | "__TEST__" _ "MUTATION"   _ NL:? MUTATION   {% v=> [v[5]] %}
   | "__TEST__" _ "CONDITION"  _ NL:? CONDITION  {% v=> [v[5]] %}
+  | "__TEST__" _ "ARRAY"      _ NL:? ARRAY      {% v=> [v[5]] %}
+  | "__TEST__" _ "PRIM"       _ NL:? PRIM       {% v=> [v[5]] %}
+  | "__TEST__" _ "NUM"        _ NL:? NUM        {% v=> [v[5]] %}
 
 
 ### Program ---------------------------------------------------------------------------------------
@@ -75,9 +82,9 @@ ACTION_STATEMENTS
   | ACTION_STATEMENTS NL ACTION_STATEMENT    {% v=> [...v[0], v[2]] %}
 
 ACTION_STATEMENT
- -> "if"  _ %assign _ NL EVALUATIONS         {% v=> ({ kind: 'statement', type: 'if', value: v[5] }) %}
+ -> "if"  _ %assign _ NL EVALUATIONS         {% v=> ({ kind: 'statement', type: 'if', evaluations: v[5] }) %}
   | "do"  _ %assign _ WORD                   {% v=> ({ kind: 'statement', type: 'do', value: v[4] }) %}
-  | "set" _ %assign _ NL MUTATIONS           {% v=> ({ kind: 'statement', type: 'mutate', operator: v[6], value: v[5] }) %}
+  | "set" _ %assign _ NL MUTATIONS           {% v=> ({ kind: 'statement', type: 'set', operator: v[6], value: v[5] }) %}
 
 ASSIGNMENTS
  -> ASSIGNMENT                               {% v=> [v[0]] %}
@@ -91,15 +98,12 @@ EVALUATIONS
   | EVALUATIONS NL EVALUATION                {% v=> [...v[0], v[2]] %}
  
 EVALUATION
- -> WORD _ %assign _ CONDITIONS              {% v=> ({ kind: 'evaluation', type: v[0], value: v[4] }) %}
-  
-CONDITIONS
- -> CONDITION                                {% v=> [v[0]] %}
-  | CONDITIONS NL CONDITION                  {% v=> [...v[0], v[2]] %}
+ -> ID _ %assign _ CONDITION                 {% v=> ({ kind: 'evaluation', type: 'condition', identifier: v[0], value: v[4] }) %}
+  | ID _ %assign _ EXPR                      {% v=> ({ kind: 'evaluation', type: 'expression', identifier: v[0], value: v[4] }) %}
 
 CONDITION
- -> COND                                     {% v=> v[0] %}
-  | CONDITION _ LOG _ COND                   {% v=> ({ kind: 'condition', type: v[2], value: [v[0], v[4]] }) %}
+ -> COND                                     {% v=> ({ kind: 'condition', type: null, subconditions: [v[0]] }) %}
+  | CONDITION _ LOG _ COND                   {% v=> ({ kind: 'condition', type: v[2], subconditions: [...v[0].subconditions, v[4]] }) %}
   
 MUTATIONS
  -> MUTATION                                 {% v=> [v[0]] %}
@@ -128,12 +132,17 @@ ARGS
   | EXPR _ "," _ ARGS                        {% v=> ( [v[0], ...v[4]] ) %}
 
 COND
- -> CMP _ EXPR                               {% v=> ({ kind: 'evaluation', type: v[0], value: v[2] }) %}
+ -> CMP _ EXPR                               {% v=> ({ kind: 'conditional', type: v[0], value: v[2] }) %}
   #| EXPR
+
+ARRAY
+  -> "[" _ ARGS _ "]"                        {% v=> ({ kind: 'array', type: 'populated', members: v[2] }) %}
+   | "[" _ "]"                               {% v=> ({ kind: 'array', type: 'empty', members: [] }) %}
 
 PRIM
  -> NUM                                      {% id %}
   | REF                                      {% id %}
+  | ARRAY                                    {% id %}  
   | FUNC                                     {% id %}
 
  
@@ -141,9 +150,15 @@ PRIM
 
 WORD -> %word                                {% v=> ({ ...node('primitive', 'word'), value: v[0].value, token: v[0] }) %}
 
-NUM -> %number                               {% v=> ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] }) %}
-
 REF -> %ref                                  {% v=> ({ ...node('primitive', 'ref'), value: v[0].value, token: v[0]}) %}
+
+ID 
+  -> WORD "[" REF "]"                        {% v=> ({ ...node('primitive', 'identifier'), value: v[0].value, ref: v[2], token: v[0]}) %}
+   | WORD                                    {% v=> ({ ...node('primitive', 'identifier'), value: v[0].value, ref: null, token: v[0]}) %}
+
+NUM 
+  -> %number                                 {% v=> ({ ...node('primitive', 'number'), value: v[0].value, token: v[0] }) %}
+   | %minus %number                          {% v=> ({ ...node('primitive', 'number'), value: v[1].value *= -1, token: v[1] }) %}
 
 LOG
   -> %and                                    {% v=> ({ ...node('logic', 'and'), token: v[0] }) %}
@@ -166,8 +181,6 @@ OP
    | %minus                                  {% v=> ({ ...node('operator', 'subtract'), value: "-", token: v[0] }) %}
    | %multiply                               {% v=> ({ ...node('operator', 'multiply'), value: "*", token: v[0] }) %}
    | %divide                                 {% v=> ({ ...node('operator', 'divide'), value: "/", token: v[0] }) %}
-   #| %and                                    {% v=> ({ ...node('operator', 'and'), value: "&&", token: v[0] }) %}
-   #| %or                                     {% v=> ({ ...node('operator', 'or'), value: "||", token: v[0] }) %}
 
 
 ### Whitespace --------------------------------------------------------------------------------------
