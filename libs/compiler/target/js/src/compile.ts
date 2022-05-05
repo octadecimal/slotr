@@ -134,7 +134,7 @@ const writeAction = (node: IAction, buffer: CompileBuffer) => {
 };
 
 const writeEvaluation = (node: IEvaluation, buffer: CompileBuffer) => {
-  node.condition.subconditions.forEach(subcondition => {
+  node.condition.subconditions.forEach((subcondition, index) => {
     buffer.write(`store['${node.identifier.value}'] `);
 
     if (subcondition.kind === NodeKind.EXPRESSION) {
@@ -142,6 +142,8 @@ const writeEvaluation = (node: IEvaluation, buffer: CompileBuffer) => {
     }
 
     writeNode(subcondition, buffer);
+
+    index < node.condition.subconditions.length - 1 && buffer.write(` && `);
   });
 };
 

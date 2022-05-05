@@ -10,7 +10,7 @@ lifecycle:
    do: wow
    if:
     a[$i]: 5
-    b: >= 5
+    b: >= 5 && <= 10
    set:
     a: 5
     b: $a
