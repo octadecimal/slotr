@@ -24,6 +24,11 @@ import {
 import { readFileSync } from 'fs';
 import invariant from 'ts-invariant';
 
+/**
+ * Compiles javascript from a slotr ast.
+ * @param ast Tree to compile.
+ * @returns   Compile buffer with generated javascript.
+ */
 export const compile = (ast: AST): CompileBuffer => {
   const buffer = new CompileBuffer();
   writeNode(ast, buffer);
@@ -173,10 +178,11 @@ const writeAction = (node: IAction, buffer: CompileBuffer) => {
   const ifStatements = node.statements.filter(n => n.type === 'if') as IStatementIf[];
   const evaluations = ifStatements.reduce<IEvaluation[]>((prev, curr) => [...prev, ...curr.evaluations], []);
 
-  // Write if conditional
+  // Write action if conditional
   if (evaluations.length > 0) {
     buffer.write('if(');
 
+    // Evaluation
     evaluations.forEach((evaluation, index) => {
       buffer.write('(');
       writeEvaluation(evaluation, buffer);
