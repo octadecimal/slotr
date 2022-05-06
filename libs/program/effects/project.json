@@ -1,0 +1,34 @@
+{
+  "root": "libs/program/effects",
+  "sourceRoot": "libs/program/effects/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/program/effects",
+        "tsConfig": "libs/program/effects/tsconfig.lib.json",
+        "packageJson": "libs/program/effects/package.json",
+        "main": "libs/program/effects/src/index.ts",
+        "assets": ["libs/program/effects/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/program/effects/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/program/effects"],
+      "options": {
+        "jestConfig": "libs/program/effects/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

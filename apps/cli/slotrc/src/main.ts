@@ -4,6 +4,7 @@ import { compile } from '@slotr/compiler/target/js';
 import { readFileSync, writeFileSync } from 'fs';
 import { Grammar, Parser } from 'nearley';
 import yargs from 'yargs';
+import { createCompilerHost, createProgram, getDefaultCompilerOptions, ModuleKind, ScriptTarget } from 'typescript';
 
 const args = yargs(process.argv.slice(2)).options({
   input: {
@@ -23,6 +24,9 @@ const args = yargs(process.argv.slice(2)).options({
 export const run = async () => {
   // Args
   const a = await args;
+
+  // Compile stdlib
+  // compileStdLib();
 
   // Read
   const source = readFileSync(a.input);

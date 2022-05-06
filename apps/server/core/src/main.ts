@@ -3,6 +3,27 @@ import * as socketIO from 'socket.io';
 import * as express from 'express';
 import { Worker } from 'worker_threads';
 import { URL as NodeURL } from 'url';
+import { getDefaultCompilerOptions, ModuleKind, createCompilerHost, createProgram } from 'typescript';
+import * as ts from 'typescript';
+
+const compileStdLib = () => {
+  const paths = ['libs/std/src/lib/rand.ts', 'libs/std/src/lib/min.ts'];
+  const opts: ts.CompilerOptions = {
+    ...getDefaultCompilerOptions(),
+    module: ModuleKind.AMD,
+    target: ts.ScriptTarget.ES2022,
+    lib: ['es2017', 'dom'],
+    outFile: 'std.js',
+  };
+  const host = createCompilerHost(opts);
+  const program = createProgram(paths, opts, host);
+
+  program.emit();
+};
+
+console.log('Compiling stdlib...');
+compileStdLib();
+console.log('Compiled stdlib.');
 
 const app = express();
 

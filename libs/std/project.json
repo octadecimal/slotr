@@ -1,0 +1,34 @@
+{
+  "root": "libs/std",
+  "sourceRoot": "libs/std/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/std",
+        "tsConfig": "libs/std/tsconfig.lib.json",
+        "packageJson": "libs/std/package.json",
+        "main": "libs/std/src/index.ts",
+        "assets": ["libs/std/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/std/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/std"],
+      "options": {
+        "jestConfig": "libs/std/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

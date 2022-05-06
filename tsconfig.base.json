@@ -16,10 +16,14 @@
     "baseUrl": ".",
     "paths": {
       "@slotr/compiler/core": ["libs/compiler/core/src/index.ts"],
+      "@slotr/compiler/host/web": ["libs/compiler/host/web/src/index.ts"],
       "@slotr/compiler/source/chevrotain": ["libs/compiler/source/chevrotain/src/index.ts"],
       "@slotr/compiler/source/nearley": ["libs/compiler/source/nearley/src/index.ts"],
       "@slotr/compiler/target/as": ["libs/compiler/target/as/src/index.ts"],
-      "@slotr/compiler/target/js": ["libs/compiler/target/js/src/index.ts"]
+      "@slotr/compiler/target/js": ["libs/compiler/target/js/src/index.ts"],
+      "@slotr/program/effects": ["libs/program/effects/src/index.ts"],
+      "@slotr/program/std": ["libs/program/std/src/index.ts"],
+      "@slotr/std": ["libs/std/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

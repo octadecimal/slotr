@@ -13,8 +13,8 @@ const files = {
     theme: 'vs-dark',
   },
   compiled: {
-    name: 'style.css',
-    language: 'css',
+    name: 'style.ts',
+    language: 'typescript',
     value: 'some css',
     theme: 'vs-dark',
   },
@@ -33,14 +33,14 @@ export const CodeEditor = (props: ICodeEditorProps) => {
     editorRef.current = editor;
 
     setInterval(() => {
-      randomizeErrors();
+      // randomizeErrors();
     }, 200);
 
-    randomizeErrors();
+    // randomizeErrors();
   };
 
   const handleEditorChange = (value: string | undefined, ev: libmonaco.editor.IModelContentChangedEvent) => {
-    randomizeErrors();
+    // randomizeErrors();
   };
 
   const randomizeErrors = () => {
