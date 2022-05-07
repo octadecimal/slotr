@@ -3,6 +3,18 @@
 # !!!   DO NOT MODIFY THIS FILE BY YOURSELF   !!!
 # -----------------------------------------------
 
+type Mutation {
+  createProgram: Program!
+}
+
+type Program {
+  _id: String!
+  js: String!
+  parent: String!
+  slotr: String!
+}
+
 type Query {
+  getPrograms(parent: String): [Program!]!
   ping: Float!
 }

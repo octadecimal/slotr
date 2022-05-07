@@ -23,6 +23,7 @@
       "@slotr/compiler/target/js": ["libs/compiler/target/js/src/index.ts"],
       "@slotr/program/effects": ["libs/program/effects/src/index.ts"],
       "@slotr/program/std": ["libs/program/std/src/index.ts"],
+      "@slotr/server/entities": ["libs/server/entities/src/index.ts"],
       "@slotr/std": ["libs/std/src/index.ts"]
     }
   },

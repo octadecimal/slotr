@@ -13,6 +13,7 @@
     "program-effects": "libs/program/effects",
     "program-std": "libs/program/std",
     "server-core": "apps/server/core",
+    "server-entities": "libs/server/entities",
     "server-node": "apps/server/node",
     "server-root": "apps/server/root",
     "std": "libs/std",

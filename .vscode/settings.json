@@ -59,7 +59,8 @@
     "**/.eslintignore": true,
     "migrations.json": true,
     "**/environments": true,
-    "**/jest.config.ts": true
+    "**/jest.config.ts": true,
+    "**/schema.gql": true
   },
   "typescript.tsdk": "node_modules\\typescript\\lib",
   "cSpell.words": ["libmonaco", "nearley", "nearleyc", "preinstall", "slotr", "subcondition", "subconditions"],

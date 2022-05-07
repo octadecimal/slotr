@@ -13,6 +13,7 @@ import 'reflect-metadata';
 import { buildSchema } from 'type-graphql';
 import { createServer } from 'http';
 import { PingResolver } from './app/resolvers/ping.resolver';
+import * as entities from '@slotr/server/entities';
 
 const io = new socketIO.Server();
 let clientSocket: socketIO.Socket;
@@ -84,7 +85,7 @@ const setupGraphQL = (): Promise<GraphQLSchema> => {
   console.log('[GraphQL] Setup...');
 
   const schema = buildSchema({
-    resolvers: [PingResolver],
+    resolvers: [PingResolver, entities.ProgramResolver],
     emitSchemaFile: true,
     validate: false,
     dateScalarMode: 'isoDate',
