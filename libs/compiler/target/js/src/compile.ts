@@ -105,7 +105,7 @@ const writeNode = (node: INode | AST, buffer: CompileBuffer) => {
  * Imports the standard library functions used by this program.
  * @param buffer  Compiler buffer.
  */
-const writeStdLib = (buffer: CompileBuffer) => {
+/* const writeStdLib = (buffer: CompileBuffer) => {
   buffer.write(`\n// imports: ${buffer.functions}\n`);
 
   buffer.functions.forEach(fn => {
@@ -113,7 +113,7 @@ const writeStdLib = (buffer: CompileBuffer) => {
     buffer.write(`\n// ${fn}\n`);
     buffer.write(source.toString());
   });
-};
+}; */
 
 /**
  * Writes a program node.
@@ -134,7 +134,7 @@ const writeProgram = (node: IProgram, buffer: CompileBuffer) => {
   }
 
   // Standard library
-  writeStdLib(buffer);
+  // writeStdLib(buffer);
 };
 
 /**

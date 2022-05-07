@@ -22,6 +22,8 @@ const files = {
 
 interface ICodeEditorProps {
   id?: string;
+  onChange?: (value: string) => void;
+  error?: any;
 }
 
 export const CodeEditor = (props: ICodeEditorProps) => {
@@ -41,7 +43,41 @@ export const CodeEditor = (props: ICodeEditorProps) => {
 
   const handleEditorChange = (value: string | undefined, ev: libmonaco.editor.IModelContentChangedEvent) => {
     // randomizeErrors();
+    props.onChange?.(value ?? '');
   };
+
+  const markError = (error: any) => {
+    // Write none error
+    if (!error) {
+      const model = editorRef.current?.getModel();
+      if (model) {
+        monaco?.editor.setModelMarkers(model, 'slotr', []);
+      }
+      return;
+    }
+
+    // Validate
+    invariant(monaco, 'Cannot perform operation. Monaco reference not set.');
+    invariant(editorRef.current, 'Cannot perform operation. Editor reference not set.');
+
+    // Get current model
+    const model = editorRef.current.getModel();
+    invariant(model, 'Cannot perform operation. Model not found');
+
+    // Set model markers
+    monaco.editor.setModelMarkers(model, 'slotr', [
+      {
+        startColumn: error.error.token?.token?.col ?? -1,
+        endColumn: 1 + error.error.token?.token?.col ?? -1,
+        startLineNumber: error.error.token?.token?.line ?? -1,
+        endLineNumber: error.error.token?.token?.line ?? -1,
+        severity: libmonaco.MarkerSeverity.Error,
+        message: error.error.message,
+      },
+    ]);
+  };
+
+  markError(props.error);
 
   const randomizeErrors = () => {
     // Validate
