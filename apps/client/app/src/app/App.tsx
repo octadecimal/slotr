@@ -6,6 +6,8 @@ import './App.css';
 import { NavigationBar } from './components/NavigationBar';
 import { Code } from './pages/Code';
 import { Home } from './pages/Home';
+import { Program } from './pages/Program';
+import { Programs } from './pages/Programs';
 import { Symbols } from './pages/Symbols';
 
 const socket = io('http://localhost:3000', { transports: ['websocket'] });
@@ -37,18 +39,6 @@ export function App() {
         navbar={
           <Navbar p="md" hiddenBreakpoint="sm" hidden={!opened} width={{ sm: 200, lg: 300 }}>
             <NavigationBar />
-            {/* <Stack spacing={'xs'}>
-            <Button sx={{ textAlign: 'left' }}>Programs</Button>
-            <Button sx={{ textAlign: 'left' }} variant="default">
-              SymbolSets
-            </Button>
-            <Button sx={{ textAlign: 'left' }} variant="default">
-              ReelSets
-            </Button>
-            <Button sx={{ textAlign: 'left' }} variant="default">
-              Effects
-            </Button>
-          </Stack> */}
           </Navbar>
         }
         /* aside={
@@ -69,7 +59,6 @@ export function App() {
               <MediaQuery largerThan="sm" styles={{ display: 'none' }}>
                 <Burger opened={opened} onClick={() => setOpened(o => !o)} size="sm" color={theme.colors.gray[6]} mr="xl" />
               </MediaQuery>
-
               <Title>slotr</Title>
             </div>
           </Header>
@@ -79,6 +68,8 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/code" element={<Code />} />
           <Route path="/symbols" element={<Symbols />} />
+          <Route path="/programs/:_id" element={<Program />} />
+          <Route path="/programs" element={<Programs />}></Route>
         </Routes>
       </AppShell>
     </BrowserRouter>

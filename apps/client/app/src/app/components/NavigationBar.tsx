@@ -32,13 +32,8 @@ export function NavigationBar(props: INavigationBarProps) {
       onTabChange={tabIndex => navigate(tabs[tabIndex].url)}
     >
       {tabs.map(tab => (
-        <Tabs.Tab label={tab.label} />
+        <Tabs.Tab key={tab.label} label={tab.label} />
       ))}
     </Tabs>
-    /* <Accordion multiple>
-        <Accordion.Item label={'Programs'}>Cool</Accordion.Item>
-        <Accordion.Item label={'Effects'}>Cool</Accordion.Item>
-        <Accordion.Item label={'StdLib'}>Cool</Accordion.Item>
-      </Accordion> */
   );
 }

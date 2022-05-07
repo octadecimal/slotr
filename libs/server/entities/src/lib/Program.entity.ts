@@ -1,9 +1,10 @@
 import { getModelForClass, ModelOptions, Prop } from '@typegoose/typegoose';
 import { Field, ObjectType } from 'type-graphql';
+import { IProgram } from '@slotr/api';
 
 @ModelOptions({})
 @ObjectType()
-export class Program {
+export class Program implements IProgram {
   @Prop()
   @Field()
   _id: string;

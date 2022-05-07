@@ -22,6 +22,10 @@ const files = {
 
 interface ICodeEditorProps {
   id?: string;
+  defaultValues?: {
+    slotr?: string;
+    js?: string;
+  };
   onChange?: (value: string) => void;
   error?: any;
 }
@@ -107,11 +111,11 @@ export const CodeEditor = (props: ICodeEditorProps) => {
 
   return (
     <Stack>
-      <SegmentedControl size="sm" data={['slotr', 'compiled']} onChange={(e: keyof typeof files) => setCurrentFile(e)} />
+      {/* <SegmentedControl size="sm" data={['slotr', 'compiled']} onChange={(e: keyof typeof files) => setCurrentFile(e)} /> */}
       <Editor
         height={755}
         path={files[currentFile].name}
-        defaultValue={files[currentFile].value}
+        defaultValue={props.defaultValues?.['slotr'] ?? 'none'}
         theme={files[currentFile].theme}
         language={files[currentFile].language}
         options={{ minimap: { enabled: false }, tabSize: 2 }}
