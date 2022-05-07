@@ -1,5 +1,5 @@
 import { gql, useMutation, useQuery } from '@apollo/client';
-import { ActionIcon, Button, Progress, Stack, Table } from '@mantine/core';
+import { ActionIcon, Button, Group, Progress, Space, Stack, Table } from '@mantine/core';
 import { IProgram } from '@slotr/api';
 import { useNavigate } from 'react-router-dom';
 import { CornerUpRight, Golf, Trash } from 'tabler-icons-react';
@@ -50,8 +50,13 @@ export function Programs() {
   }
 
   return (
-    <div>
-      <Button onClick={() => create.mutate({ variables: { parent: '/' } })}>New Program</Button>
+    <Stack>
+      <Stack>
+        <Group>
+          <Button onClick={() => create.mutate({ variables: { parent: '/' } })}>New Program</Button>
+        </Group>
+        <Progress style={{ width: '100%' }} size={'sm'} value={50} color="blue" />
+      </Stack>
       <Table highlightOnHover style={{ cursor: 'default' }}>
         <thead>
           <tr>
@@ -78,6 +83,6 @@ export function Programs() {
         </tbody>
       </Table>
       {/* <pre>{JSON.stringify(programs.data, null, 2)}</pre> */}
-    </div>
+    </Stack>
   );
 }

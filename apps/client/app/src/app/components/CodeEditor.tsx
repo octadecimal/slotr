@@ -2,7 +2,7 @@ import { ActionIcon, Button, Group, Progress, SegmentedControl, Space, Stack } f
 import Editor, { Monaco } from '@monaco-editor/react';
 import * as libmonaco from 'monaco-editor';
 import { useRef, useState } from 'react';
-import { PlayerPlay } from 'tabler-icons-react';
+import { ArrowLeft, PlayerPlay } from 'tabler-icons-react';
 import invariant from 'ts-invariant';
 import { useCodeEditor } from '../hooks/useCodeEditor';
 
@@ -117,10 +117,26 @@ export const CodeEditor = (props: ICodeEditorProps) => {
 
       <Stack>
         <Group position="apart">
-          <SegmentedControl size="sm" data={['slotr', 'ast', 'js']} />
-          <ActionIcon variant="filled">
-            <PlayerPlay size={16} />
-          </ActionIcon>
+          <Group>
+            <Button
+              size="sm"
+              variant="subtle"
+              color="gray"
+              leftIcon={<ArrowLeft size={16} />}
+              onClick={() => {
+                console.log('LOL');
+                return window.history.go(-1);
+              }}
+            >
+              Programs
+            </Button>
+          </Group>
+          <Group>
+            <SegmentedControl size="sm" data={['slotr', 'ast', 'js']} />
+            <Button size="sm" color="green" leftIcon={<PlayerPlay size={16} />}>
+              Run
+            </Button>
+          </Group>
         </Group>
         <Progress style={{ width: '100%' }} size={'sm'} value={50} color="blue" />
         {/* <Space /> */}
