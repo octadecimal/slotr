@@ -5,8 +5,20 @@ import { Worker } from 'worker_threads';
 import { URL as NodeURL } from 'url';
 import { getDefaultCompilerOptions, ModuleKind, createCompilerHost, createProgram } from 'typescript';
 import * as ts from 'typescript';
+import { LogLevels, setLogLevel } from '@typegoose/typegoose';
+import { ApolloServer } from 'apollo-server-express';
+import { GraphQLSchema } from 'graphql';
+import * as mongoose from 'mongoose';
+import 'reflect-metadata';
+import { buildSchema } from 'type-graphql';
+import { createServer } from 'http';
+import { PingResolver } from './app/resolvers/ping.resolver';
+
+const io = new socketIO.Server();
+let clientSocket: socketIO.Socket;
 
 const compileStdLib = () => {
+  console.log('[StdLib] Compiling...');
   const paths = ['libs/std/src/lib/rand.ts', 'libs/std/src/lib/min.ts'];
   const opts: ts.CompilerOptions = {
     ...getDefaultCompilerOptions(),
@@ -19,37 +31,16 @@ const compileStdLib = () => {
   const program = createProgram(paths, opts, host);
 
   program.emit();
+  console.log('[StdLib] Compiled.');
 };
 
-console.log('Compiling stdlib...');
-compileStdLib();
-console.log('Compiled stdlib.');
-
-const app = express();
-
-app.get('/api', (req, res) => {
-  res.send({ message: 'Welcome to core!' });
-});
-
-const port = process.env.port || 3333;
-const server = app.listen(port, () => {
-  console.log(`Listening at http://localhost:${port}/api`);
-});
-server.on('error', console.error);
-
-const io = new socketIO.Server();
-
-let c: socketIO.Socket;
-
 const startSocketServer = () => {
-  console.log('Starting socket server...');
+  console.log('[Socket]  Setup...');
 
   io.on('connection', client => {
-    c = client;
-    console.log('Connected', client.id);
+    clientSocket = client;
+    console.log('[Socket] Connected', client.id);
     client.send('lol', { sup: 'yo' });
-
-    io.emit('WOW CONNECTION');
 
     client.join('global');
 
@@ -63,7 +54,7 @@ const startSocketServer = () => {
   });
   io.listen(3000);
 
-  console.log('Started.');
+  console.log('[Socket]  OK.');
 
   return Promise.resolve();
 };
@@ -80,7 +71,7 @@ const startWorker = () => {
         break;
       case 'progress':
         console.log('Progress:', e.value);
-        c?.send(e);
+        clientSocket?.send(e);
         break;
     }
   });
@@ -89,4 +80,64 @@ const startWorker = () => {
   worker.postMessage('start');
 };
 
-startSocketServer();
+const setupGraphQL = (): Promise<GraphQLSchema> => {
+  console.log('[GraphQL] Setup...');
+
+  const schema = buildSchema({
+    resolvers: [PingResolver],
+    emitSchemaFile: true,
+    validate: false,
+    dateScalarMode: 'isoDate',
+  });
+
+  console.log('[GraphQL] OK.');
+  return schema;
+};
+
+const setupMongo = async () => {
+  console.log('[MongoDB] Setup...');
+
+  setLogLevel(LogLevels.DEBUG);
+
+  mongoose.connect(`mongodb://localhost:27017/`, {
+    dbName: 'slotr',
+  });
+
+  console.log('[MongoDB] OK.');
+};
+
+const setupApollo = async (schema: GraphQLSchema) => {
+  console.log('[Apollo]  Setup...');
+
+  const server = new ApolloServer({
+    schema,
+  });
+
+  const path = '/graphql';
+  const app = express();
+  const http = createServer(app);
+
+  app.get('/api', (req, res) => {
+    res.send({ message: 'Welcome to core!' });
+  });
+
+  await server.start();
+  server.applyMiddleware({ app, path });
+
+  http.listen('3333', () => {
+    console.log('[Apollo]  OK.');
+  });
+};
+
+const start = async () => {
+  // compileStdLib();
+
+  startSocketServer();
+
+  await setupMongo();
+
+  const schema = await setupGraphQL();
+  await setupApollo(schema);
+};
+
+start();
