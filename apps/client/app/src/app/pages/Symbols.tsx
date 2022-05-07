@@ -8,8 +8,8 @@ export const Symbols = (props: IHomeProps) => {
   return (
     <div>
       <Stack align="flex-start">
-        <Progress style={{ width: '100%' }} size={'sm'} value={50} color="blue" />
         <SegmentedControl size="sm" data={['slotr', 'compiled']} />
+        <Progress style={{ width: '100%' }} size={'sm'} value={50} color="blue" />
         <Space />
       </Stack>
       <Stack>

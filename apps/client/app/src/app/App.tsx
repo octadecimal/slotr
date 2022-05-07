@@ -48,11 +48,11 @@ export function App() {
           </Aside>
         </MediaQuery>
       } */
-        footer={
+        /* footer={
           <Footer height={60} p="md">
             Application footer
           </Footer>
-        }
+        } */
         header={
           <Header height={60} p="md">
             <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>

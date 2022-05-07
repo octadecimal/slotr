@@ -45,13 +45,14 @@ export function Programs() {
   const create = useCreateProgram();
 
   if (programs.loading) {
-    return <Progress />;
+    return <div></div>;
+    // return <Progress />;
   }
 
   return (
     <div>
       <Button onClick={() => create.mutate({ variables: { parent: '/' } })}>New Program</Button>
-      <Table highlightOnHover>
+      <Table highlightOnHover style={{ cursor: 'default' }}>
         <thead>
           <tr>
             <th></th>
@@ -62,6 +63,8 @@ export function Programs() {
         <tbody>
           {programs.data?.map(p => (
             <tr key={p._id} onDoubleClick={() => navigate(`/programs/${p._id}`)}>
+              <td>{p.parent}</td>
+              <td>{p._id}</td>
               <td style={{ display: 'flex' }}>
                 <ActionIcon>
                   <Trash size={16} />
@@ -70,8 +73,6 @@ export function Programs() {
                   <CornerUpRight size={16} />
                 </ActionIcon>
               </td>
-              <td>{p.parent}</td>
-              <td>{p._id}</td>
             </tr>
           ))}
         </tbody>

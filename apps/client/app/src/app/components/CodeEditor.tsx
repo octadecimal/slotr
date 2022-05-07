@@ -1,7 +1,8 @@
-import { SegmentedControl, Stack } from '@mantine/core';
+import { ActionIcon, Button, Group, Progress, SegmentedControl, Space, Stack } from '@mantine/core';
 import Editor, { Monaco } from '@monaco-editor/react';
 import * as libmonaco from 'monaco-editor';
 import { useRef, useState } from 'react';
+import { PlayerPlay } from 'tabler-icons-react';
 import invariant from 'ts-invariant';
 import { useCodeEditor } from '../hooks/useCodeEditor';
 
@@ -12,7 +13,7 @@ const files = {
     value: 'some javascript',
     theme: 'vs-dark',
   },
-  compiled: {
+  js: {
     name: 'style.ts',
     language: 'typescript',
     value: 'some css',
@@ -106,12 +107,24 @@ export const CodeEditor = (props: ICodeEditorProps) => {
   };
 
   if (loading) {
-    return <div>loading code editor...</div>;
+    return <div></div>;
+    // return <Progress animate value={100} />;
   }
 
   return (
     <Stack>
       {/* <SegmentedControl size="sm" data={['slotr', 'compiled']} onChange={(e: keyof typeof files) => setCurrentFile(e)} /> */}
+
+      <Stack>
+        <Group position="apart">
+          <SegmentedControl size="sm" data={['slotr', 'ast', 'js']} />
+          <ActionIcon variant="filled">
+            <PlayerPlay size={16} />
+          </ActionIcon>
+        </Group>
+        <Progress style={{ width: '100%' }} size={'sm'} value={50} color="blue" />
+        {/* <Space /> */}
+      </Stack>
       <Editor
         height={755}
         path={files[currentFile].name}
@@ -122,6 +135,7 @@ export const CodeEditor = (props: ICodeEditorProps) => {
         saveViewState={false}
         onMount={handleEditorMount}
         onChange={handleEditorChange}
+        loading={''}
       />
     </Stack>
   );

@@ -49,14 +49,15 @@ export function Program() {
   const grammar = useGrammar(source);
 
   if (program.loading) {
-    return <Progress />;
+    // return <Progress />;
+    return <div></div>;
   }
 
   return (
     <div>
-      <Button leftIcon={<ArrowLeft />} onClick={() => window.history.go(-1)}>
+      {/* <Button leftIcon={<ArrowLeft />} onClick={() => window.history.go(-1)}>
         Programs
-      </Button>
+      </Button> */}
       <CodeEditor
         error={grammar.error}
         defaultValues={{ slotr: program.data?.getProgram.slotr }}

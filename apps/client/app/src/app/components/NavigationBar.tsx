@@ -11,12 +11,20 @@ const tabs = [
     url: '/programs',
   },
   {
+    label: 'Symbols',
+    url: '/symbols',
+  },
+  {
+    label: 'Reels',
+    url: '/reels',
+  },
+  {
     label: 'Effects',
     url: '/effects',
   },
   {
-    label: 'StdLib',
-    url: '/stdlib',
+    label: 'Functions',
+    url: '/functions',
   },
 ];
 
