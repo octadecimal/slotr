@@ -18,6 +18,10 @@
     "server-entities": "libs/server/entities",
     "server-node": "apps/server/node",
     "server-root": "apps/server/root",
+    "server-services-api": "libs/server/services/api",
+    "server-services-socket": "libs/server/services/socket",
+    "server2-root": "apps/server2/root",
+    "server2-worker": "apps/server2/worker",
     "std": "libs/std",
     "tests-reelset-generator": "apps/tests/reelset-generator"
   }

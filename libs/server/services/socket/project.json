@@ -1,0 +1,23 @@
+{
+  "root": "libs/server/services/socket",
+  "sourceRoot": "libs/server/services/socket/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/server/services/socket/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/server/services/socket"],
+      "options": {
+        "jestConfig": "libs/server/services/socket/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

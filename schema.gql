@@ -5,6 +5,8 @@
 
 type Mutation {
   createProgram(parent: String!): Program!
+  deleteProgram(_id: String!): Boolean!
+  runProgram(_id: String!, runs: Float!): Boolean!
   updateProgram(_id: String!, slotr: String!): Program!
 }
 
